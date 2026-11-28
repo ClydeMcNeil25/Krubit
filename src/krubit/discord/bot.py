@@ -21,7 +21,12 @@ from krubit.contracts.moderation import (
 )
 from krubit.discord.activity_commands import ActivityActorContext, ActivityCommandService
 from krubit.discord.activity_runtime import ActivityRuntime
-from krubit.discord.cards import render_card, render_diff_card, render_health_card
+from krubit.discord.cards import (
+    render_card,
+    render_diff_card,
+    render_health_card,
+    render_status_embed,
+)
 from krubit.discord.content_commands import (
     ActorContext,
     ContentCommandService,
@@ -352,8 +357,10 @@ class FetchCommands(app_commands.Group):
         result = await self._activity_commands.activity(
             actor=actor, target=target, inactivity_threshold=self._inactivity_threshold
         )
-        embed = render_card(result.card) if result.card is not None else discord.Embed(
-            title=result.status.value
+        embed = (
+            render_card(result.card)
+            if result.card is not None
+            else render_status_embed(result.status.value)
         )
         await interaction.followup.send(embed=embed, ephemeral=True)
 
@@ -375,8 +382,10 @@ class FetchCommands(app_commands.Group):
         )
         await interaction.response.defer(ephemeral=True, thinking=True)
         result = await self._activity_commands.milestones(actor=actor, target=target)
-        embed = render_card(result.card) if result.card is not None else discord.Embed(
-            title=result.status.value
+        embed = (
+            render_card(result.card)
+            if result.card is not None
+            else render_status_embed(result.status.value)
         )
         await interaction.followup.send(embed=embed, ephemeral=True)
 
@@ -398,8 +407,10 @@ class FetchCommands(app_commands.Group):
         )
         await interaction.response.defer(ephemeral=True, thinking=True)
         result, payload = await self._activity_commands.export_member(actor=actor, target=target)
-        embed = render_card(result.card) if result.card is not None else discord.Embed(
-            title=result.status.value
+        embed = (
+            render_card(result.card)
+            if result.card is not None
+            else render_status_embed(result.status.value)
         )
         if payload is None:
             await interaction.followup.send(embed=embed, ephemeral=True)
@@ -666,8 +677,10 @@ class AdminCommands(app_commands.Group):
         actor = ActivityActorContext(guild_id=guild.id, member_id=actor_id, is_staff=True)
         target = ActivityActorContext(guild_id=guild.id, member_id=member.id, is_staff=False)
         result = await self._parent._activity_commands.member(actor=actor, target=target)
-        embed = render_card(result.card) if result.card is not None else discord.Embed(
-            title=result.status.value
+        embed = (
+            render_card(result.card)
+            if result.card is not None
+            else render_status_embed(result.status.value)
         )
         await self._parent.finish(
             interaction,
@@ -689,8 +702,10 @@ class AdminCommands(app_commands.Group):
         guild, actor_id = context
         actor = ActivityActorContext(guild_id=guild.id, member_id=actor_id, is_staff=True)
         result = await self._parent._activity_commands.newcomers(actor=actor)
-        embed = render_card(result.card) if result.card is not None else discord.Embed(
-            title=result.status.value
+        embed = (
+            render_card(result.card)
+            if result.card is not None
+            else render_status_embed(result.status.value)
         )
         await self._parent.finish(
             interaction,
@@ -714,8 +729,10 @@ class AdminCommands(app_commands.Group):
         result = await self._parent._activity_commands.inactive(
             actor=actor, inactivity_threshold=self._parent._inactivity_threshold
         )
-        embed = render_card(result.card) if result.card is not None else discord.Embed(
-            title=result.status.value
+        embed = (
+            render_card(result.card)
+            if result.card is not None
+            else render_status_embed(result.status.value)
         )
         await self._parent.finish(
             interaction,
@@ -737,8 +754,10 @@ class AdminCommands(app_commands.Group):
         result = await self._parent._activity_commands.returning(
             actor=actor, inactivity_threshold=self._parent._inactivity_threshold
         )
-        embed = render_card(result.card) if result.card is not None else discord.Embed(
-            title=result.status.value
+        embed = (
+            render_card(result.card)
+            if result.card is not None
+            else render_status_embed(result.status.value)
         )
         await self._parent.finish(
             interaction,
@@ -762,8 +781,10 @@ class AdminCommands(app_commands.Group):
         guild, actor_id = context
         actor = ActivityActorContext(guild_id=guild.id, member_id=actor_id, is_staff=True)
         result = await self._parent._activity_commands.recognition_candidates(actor=actor)
-        embed = render_card(result.card) if result.card is not None else discord.Embed(
-            title=result.status.value
+        embed = (
+            render_card(result.card)
+            if result.card is not None
+            else render_status_embed(result.status.value)
         )
         await self._parent.finish(
             interaction,
@@ -815,8 +836,10 @@ class AdminCommands(app_commands.Group):
         result = await self._parent._activity_commands.exclude_channel(
             actor=actor, channel_id=channel.id, reason=reason
         )
-        embed = render_card(result.card) if result.card is not None else discord.Embed(
-            title=result.status.value
+        embed = (
+            render_card(result.card)
+            if result.card is not None
+            else render_status_embed(result.status.value)
         )
         await self._parent.finish(
             interaction,
@@ -838,8 +861,10 @@ class AdminCommands(app_commands.Group):
         guild, actor_id = context
         actor = ActivityActorContext(guild_id=guild.id, member_id=actor_id, is_staff=True)
         result = await self._parent._activity_commands.exclusions(actor=actor)
-        embed = render_card(result.card) if result.card is not None else discord.Embed(
-            title=result.status.value
+        embed = (
+            render_card(result.card)
+            if result.card is not None
+            else render_status_embed(result.status.value)
         )
         await self._parent.finish(
             interaction,
@@ -861,8 +886,10 @@ class AdminCommands(app_commands.Group):
         guild, actor_id = context
         actor = ActivityActorContext(guild_id=guild.id, member_id=actor_id, is_staff=True)
         result = await self._parent._activity_commands.retention(actor=actor)
-        embed = render_card(result.card) if result.card is not None else discord.Embed(
-            title=result.status.value
+        embed = (
+            render_card(result.card)
+            if result.card is not None
+            else render_status_embed(result.status.value)
         )
         await self._parent.finish(
             interaction,
@@ -884,8 +911,10 @@ class AdminCommands(app_commands.Group):
         guild, actor_id = context
         actor = ActivityActorContext(guild_id=guild.id, member_id=actor_id, is_staff=True)
         result = await self._parent._activity_commands.community_pulse(actor=actor)
-        embed = render_card(result.card) if result.card is not None else discord.Embed(
-            title=result.status.value
+        embed = (
+            render_card(result.card)
+            if result.card is not None
+            else render_status_embed(result.status.value)
         )
         await self._parent.finish(
             interaction,
@@ -914,8 +943,10 @@ class AdminCommands(app_commands.Group):
         result = await self._parent._activity_commands.leaderboard(
             actor=actor, year=resolved_year
         )
-        embed = render_card(result.card) if result.card is not None else discord.Embed(
-            title=result.status.value
+        embed = (
+            render_card(result.card)
+            if result.card is not None
+            else render_status_embed(result.status.value)
         )
         await self._parent.finish(
             interaction,
@@ -950,8 +981,10 @@ class SniffCommands(app_commands.Group):
         actor = WatchdogActorContext(guild_id=guild.id, member_id=actor_id, is_staff=True)
         target = WatchdogActorContext(guild_id=guild.id, member_id=member.id, is_staff=False)
         result = await self._parent._watchdog_commands.sniff(actor=actor, target=target)
-        embed = render_card(result.card) if result.card is not None else discord.Embed(
-            title=result.status.value
+        embed = (
+            render_card(result.card)
+            if result.card is not None
+            else render_status_embed(result.status.value)
         )
         await self._parent.finish(
             interaction,
@@ -974,8 +1007,10 @@ class SniffCommands(app_commands.Group):
         guild, actor_id = context
         actor = WatchdogActorContext(guild_id=guild.id, member_id=actor_id, is_staff=True)
         result = await self._parent._watchdog_commands.sniff_report(actor=actor)
-        embed = render_card(result.card) if result.card is not None else discord.Embed(
-            title=result.status.value
+        embed = (
+            render_card(result.card)
+            if result.card is not None
+            else render_status_embed(result.status.value)
         )
         await self._parent.finish(
             interaction,
@@ -999,8 +1034,10 @@ class SniffCommands(app_commands.Group):
         result = await self._parent._watchdog_commands.incident(
             actor=actor, incident_id=incident_id
         )
-        embed = render_card(result.card) if result.card is not None else discord.Embed(
-            title=result.status.value
+        embed = (
+            render_card(result.card)
+            if result.card is not None
+            else render_status_embed(result.status.value)
         )
         await self._parent.finish(
             interaction,
@@ -1024,8 +1061,10 @@ class SniffCommands(app_commands.Group):
         result = await self._parent._watchdog_commands.evidence(
             actor=actor, incident_id=incident_id
         )
-        embed = render_card(result.card) if result.card is not None else discord.Embed(
-            title=result.status.value
+        embed = (
+            render_card(result.card)
+            if result.card is not None
+            else render_status_embed(result.status.value)
         )
         await self._parent.finish(
             interaction,
@@ -1047,8 +1086,10 @@ class SniffCommands(app_commands.Group):
         guild, actor_id = context
         actor = WatchdogActorContext(guild_id=guild.id, member_id=actor_id, is_staff=True)
         result = await self._parent._watchdog_commands.watchlist(actor=actor)
-        embed = render_card(result.card) if result.card is not None else discord.Embed(
-            title=result.status.value
+        embed = (
+            render_card(result.card)
+            if result.card is not None
+            else render_status_embed(result.status.value)
         )
         await self._parent.finish(
             interaction,

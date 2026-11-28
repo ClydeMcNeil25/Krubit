@@ -12,6 +12,7 @@ from krubit.discord.live_signals import (
     render_live_embed,
 )
 from krubit.domain.live_signals import StreamingObservation, TwitchStream
+from krubit.voice.lines import voice_line
 
 NOW = datetime(2026, 8, 4, 20, 14, tzinfo=UTC)
 STARTED_AT = datetime(2026, 8, 4, 20, 12, tzinfo=UTC)
@@ -184,3 +185,13 @@ def member_with_activities(
         discord.Member,
         SimpleNamespace(id=222, bot=bot, guild=SimpleNamespace(id=111), activities=activities),
     )
+
+
+def test_live_embed_speaks_the_live_signal_voice_line() -> None:
+    embed = render_live_embed(observation(), None, activity_name="Stream")
+    assert embed.author.name == voice_line("live_signal")
+    assert embed.title == "🔮 LIVE SIGNAL FOUND"
+
+
+def test_live_ping_content_is_unchanged_creature_language() -> None:
+    assert render_live_content("Kru") == "⟟⋏⎅⏃ ⎎⟒⏁⊑ @everyone Kru ⌇⊑⏃ ⌰⟟⎐⏃!"

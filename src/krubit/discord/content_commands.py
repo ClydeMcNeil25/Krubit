@@ -32,7 +32,7 @@ from typing import TYPE_CHECKING, Literal, Protocol
 import discord
 from discord import app_commands
 
-from krubit.discord.cards import render_card
+from krubit.discord.cards import render_card, render_status_embed
 from krubit.discord.content_cards import (
     ContentGroup,
     ContentGroupMember,
@@ -1018,7 +1018,7 @@ async def _actor_context(
 
 
 def _render_or_done(outcome: CommandResult) -> discord.Embed:
-    return render_card(outcome.card) if outcome.card else discord.Embed(title="Done")
+    return render_card(outcome.card) if outcome.card else render_status_embed("Done")
 
 
 async def _present_result(

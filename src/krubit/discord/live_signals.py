@@ -9,6 +9,7 @@ from warnings import catch_warnings, simplefilter
 import discord
 
 from krubit.domain.live_signals import StreamingObservation, TwitchStream, normalize_twitch_channel
+from krubit.voice.lines import voice_line
 
 _DISCORD_CONTENT_CREATOR_LIMIT = 100
 _DISCORD_EMBED_FIELD_VALUE_LIMIT = 1_024
@@ -86,6 +87,7 @@ def render_live_embed(
         description=description,
         color=_LIVE_PURPLE,
     )
+    embed.set_author(name=voice_line("live_signal"))
     embed.add_field(
         name="Creator",
         value=_safe_text(creator, limit=_DISCORD_EMBED_FIELD_VALUE_LIMIT),
