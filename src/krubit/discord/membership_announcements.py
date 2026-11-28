@@ -8,10 +8,11 @@ Krubit feature is explicitly deferred to a future web dashboard (see the
 design doc) -- this module intentionally carries zero settings/storage
 dependency until that exists.
 
-Every message is plain, factual text, matching this codebase's
+Every message keeps its facts plain and factual, matching this codebase's
 established tone: Krubit's own README describes it as a "non-conversational"
 bot, so even this public-facing welcome message stays factual rather than
-personality-laden.
+personality-laden. The facts are headed by one fixed glyph voice line
+(`krubit.voice.lines.voice_line`), with no translation of it anywhere.
 
 Like every other Discord-writing runtime in this codebase, this feature is
 gated behind `store.guild_is_enabled(guild_id)` -- a guild with no explicit
@@ -34,6 +35,7 @@ from datetime import UTC, datetime
 import discord
 
 from krubit.storage.sqlite import SQLiteStore
+from krubit.voice.lines import voice_line
 
 WELCOME_CHANNEL_NAME = "welcome"
 STAFF_NOTES_CHANNEL_NAME = "staff-notes"
@@ -73,7 +75,7 @@ def _find_channel_by_name(guild: discord.Guild, name: str) -> discord.abc.Messag
     )
 
 
-async def _send(channel: object | None, guild_me: object, content: str) -> None:
+async def _send(channel: object | None, guild_me: object, content: str, *, voice: str) -> None:
     if channel is None:
         return
     permissions_for = getattr(channel, "permissions_for", None)
@@ -86,7 +88,10 @@ async def _send(channel: object | None, guild_me: object, content: str) -> None:
     ):
         return
     try:
-        await channel.send(content=content, allowed_mentions=_MEMBERSHIP_ALLOWED_MENTIONS)
+        await channel.send(
+            content=f"{voice_line(voice)}\n{content}",
+            allowed_mentions=_MEMBERSHIP_ALLOWED_MENTIONS,
+        )
     except (discord.HTTPException, discord.Forbidden, discord.NotFound, ValueError):
         _logger.debug("membership announcement send failed", exc_info=True)
 
@@ -104,7 +109,10 @@ class MembershipAnnouncementRuntime:
             return
         welcome_channel = _find_channel_by_name(member.guild, WELCOME_CHANNEL_NAME)
         await _send(
-            welcome_channel, member.guild.me, f"<@{member.id}> has joined the server."
+            welcome_channel,
+            member.guild.me,
+            f"<@{member.id}> has joined the server.",
+            voice="membership_welcome",
         )
 
         staff_notes_channel = _find_channel_by_name(member.guild, STAFF_NOTES_CHANNEL_NAME)
@@ -113,6 +121,7 @@ class MembershipAnnouncementRuntime:
             staff_notes_channel,
             member.guild.me,
             f"<@{member.id}> joined. Account created: {created_at}.",
+            voice="membership_note",
         )
 
     async def on_member_remove(self, member: discord.Member) -> None:
@@ -127,4 +136,5 @@ class MembershipAnnouncementRuntime:
             staff_notes_channel,
             member.guild.me,
             f"<@{member.id}> left. Joined: {joined_at}. Left: {left_at}.",
+            voice="membership_note",
         )

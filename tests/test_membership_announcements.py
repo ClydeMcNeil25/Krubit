@@ -24,6 +24,7 @@ from krubit.discord.membership_announcements import (
     MembershipAnnouncementRuntime,
 )
 from krubit.storage.sqlite import SQLiteStore
+from krubit.voice.lines import voice_line
 
 CREATED_AT = datetime(2020, 1, 1, tzinfo=UTC)
 JOINED_AT = datetime(2026, 8, 10, 12, 0, tzinfo=UTC)
@@ -141,16 +142,40 @@ async def test_on_member_join_posts_to_both_channels_when_present(store: SQLiteS
 
     assert welcome.sent == [
         {
-            "content": "<@42> has joined the server.",
+            "content": f"{voice_line('membership_welcome')}\n<@42> has joined the server.",
             "allowed_mentions": _MEMBERSHIP_ALLOWED_MENTIONS,
         }
     ]
     assert staff_notes.sent == [
         {
-            "content": "<@42> joined. Account created: 2020-01-01T00:00:00+00:00.",
+            "content": (
+                f"{voice_line('membership_note')}\n"
+                "<@42> joined. Account created: 2020-01-01T00:00:00+00:00."
+            ),
             "allowed_mentions": _MEMBERSHIP_ALLOWED_MENTIONS,
         }
     ]
+
+
+@pytest.mark.asyncio
+async def test_glyph_line_is_the_first_line_and_never_a_translation(store: SQLiteStore) -> None:
+    welcome = FakeTextChannel(1, WELCOME_CHANNEL_NAME)
+    staff_notes = FakeTextChannel(2, STAFF_NOTES_CHANNEL_NAME)
+    guild = FakeGuild([welcome, staff_notes])
+    member = FakeMember(42, guild)
+    runtime = MembershipAnnouncementRuntime(store)
+
+    await runtime.on_member_join(member)  # type: ignore[arg-type]
+    await runtime.on_member_remove(member)  # type: ignore[arg-type]
+
+    sent = [*welcome.sent, *staff_notes.sent]
+    assert len(sent) == 3
+    allowed = {voice_line("membership_welcome"), voice_line("membership_note")}
+    for message in sent:
+        content = str(message["content"])
+        assert content.split("\n", 1)[0] in allowed
+        assert "||" not in content
+        assert message["allowed_mentions"] == _MEMBERSHIP_ALLOWED_MENTIONS
 
 
 @pytest.mark.asyncio
@@ -258,7 +283,9 @@ async def test_on_member_remove_posts_join_and_leave_timestamps(store: SQLiteSto
 
     assert len(staff_notes.sent) == 1
     content = str(staff_notes.sent[0]["content"])
-    assert content.startswith("<@42> left. Joined: 2026-08-10T12:00:00+00:00. Left: ")
+    assert content.startswith(
+        f"{voice_line('membership_note')}\n<@42> left. Joined: 2026-08-10T12:00:00+00:00. Left: "
+    )
 
 
 @pytest.mark.asyncio
