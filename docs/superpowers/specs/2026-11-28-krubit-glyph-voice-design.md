@@ -86,7 +86,9 @@ so nothing operational depends on reading the glyphs.
 | `watchdog_incident` | `Sniff sniff. Entry logged.` |
 | `moderation_pending_review` | `Arf! Evidence filed for review.` |
 | `moderation_outcome` | `Arf! Receipt logged.` |
-| `membership` | `Arf! Welcome!` |
+| `failed` | `Whine. Task failed.` |
+| `membership_welcome` | `Arf! Welcome!` |
+| `membership_note` | `Sniff. Noted.` |
 | `foundation_test` | `Arf! Systems check.` |
 | default | `Arf! Task complete.` |
 
@@ -100,12 +102,15 @@ so nothing operational depends on reading the glyphs.
    The fallback `discord.Embed(title=result.status.value)` paths in `bot.py` and
    `content_commands.py` go through a small `render_status_embed(status)` helper in
    `cards.py` that sets the default line.
-2. **Plain-content posts:** the live-signal ping content (`render_live_content`) and the
-   membership announcement content get the encoded line as their **first line**,
-   followed by a newline and the existing content unchanged. Both stay within Discord's
-   2000-character content limit (tested at max input length). `allowed_mentions` is
-   unchanged, so glyphs can never create a ping.
-3. Content cards (creator posts) are untouched: they carry someone else's words.
+2. **Plain-content posts:** membership announcements get the encoded line as their
+   **first line**, followed by a newline and the existing content unchanged
+   (`membership_welcome` in `#welcome`, `membership_note` in `#staff-notes`). Content stays
+   far below Discord's 2000-character limit. `allowed_mentions` is unchanged, so glyphs can
+   never create a ping.
+3. The live-signal ping content (`render_live_content`) is **unchanged**: it already speaks
+   an owner-approved creature-language cipher, and stacking two ciphers would muddle it.
+   The live embed still carries the glyph headline.
+4. Content cards (creator posts) are untouched: they carry someone else's words.
 
 ## Error handling
 
@@ -123,8 +128,8 @@ every encoded line is ≤ 256 characters.
 - Renderers: each renderer sets the author line to the expected encoded value, and
   title/description/fields/footer equal their pre-change values (existing card tests keep
   passing unchanged).
-- Content posts: first line is the encoded line; remainder byte-identical to before;
-  max-length input stays ≤ 2000 chars; allowed mentions unchanged.
+- Membership posts: first line is the encoded line for the right key; remainder
+  byte-identical to before; allowed mentions unchanged. Live ping content unchanged.
 - Contract safety: existing `test_moderation_contract.py`, `test_moderation_adapter.py`
   and `test_moderation_structural_safety.py` pass unchanged; a new test asserts
   `krubit.web` and `krubit.contracts` do not import `krubit.voice`.
