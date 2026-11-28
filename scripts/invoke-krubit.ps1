@@ -5,13 +5,17 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$masterEnvPath = "D:\Dropbox\05 Software Development\.env"
+$masterEnvPath = "D:\Dropbox\05_Software_Development\.env"
+if (-not (Test-Path -LiteralPath $masterEnvPath)) {
+    $masterEnvPath = "D:\Dropbox\05 Software Development\.env"
+}
 $projectPath = Split-Path -Parent $PSScriptRoot
 $allowedNames = @(
     "DISCORD_KRUBIT_APPLICATION_ID",
     "DISCORD_KRUBIT_BOT_TOKEN",
     "KRUBIT_DATABASE_PATH",
     "KRUBIT_STAFF_CHANNEL_ID",
+    "KRUBIT_MODERATION_CHANNEL_ID",
     "TWITCH_KRUBIT_CLIENT_ID",
     "TWITCH_KRUBIT_CLIENT_SECRET",
     "KRUBIT_LIVE_SIGNALS_ENABLED",
@@ -37,7 +41,10 @@ $allowedNames = @(
     "KRUBIT_ACTIVITY_LEDGER_ENABLED",
     "KRUBIT_ACTIVITY_LEDGER_EXCLUDED_CHANNEL_IDS",
     "KRUBIT_ACTIVITY_LEDGER_RETENTION_DAYS",
-    "KRUBIT_ACTIVITY_LEDGER_INACTIVITY_THRESHOLD_DAYS"
+    "KRUBIT_ACTIVITY_LEDGER_INACTIVITY_THRESHOLD_DAYS",
+    "KRUBIT_MODERATION_ADAPTER_SECRET",
+    "KRUBIT_MODERATION_TEST_MODE",
+    "KRUBIT_MODERATION_TEST_MODE_SECRET"
 )
 $requiredNames = @(
     "DISCORD_KRUBIT_APPLICATION_ID",
@@ -86,5 +93,6 @@ $pythonPath = Join-Path $projectPath ".venv\Scripts\python.exe"
 if (-not (Test-Path -LiteralPath $pythonPath)) {
     throw "Krubit's virtual-environment Python is missing: $pythonPath"
 }
+$ErrorActionPreference = "Continue"
 & $pythonPath -m krubit @KrubitArguments
 exit $LASTEXITCODE
