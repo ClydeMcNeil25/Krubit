@@ -1,0 +1,1799 @@
+diff --git a/EMPLOYEE_MODEL_STACKS.md b/EMPLOYEE_MODEL_STACKS.md
+index c354f99..1d2a279 100644
+--- a/EMPLOYEE_MODEL_STACKS.md
++++ b/EMPLOYEE_MODEL_STACKS.md
+@@ -206,6 +206,23 @@
+ - `generate.3d`: na
+ - `thinking.reasoning`: Qwen3.8-27B → deepseek-v4-pro  _(configured/default)_
+ 
++## krubit
++
++- `conversation.text`: Qwen3.8-27B  _(configured/override)_
++- `conversation.voice`: qwen3.5-omni-flash-realtime  _(configured/default)_
++- `conversation.video`: na
++- `senses.hear.stt`: whisper-large-v3-turbo  _(configured/default)_
++- `senses.hear.tts`: eleven_v3  _(configured/default)_
++- `senses.vision_images`: Qwen3.8-27B  _(configured/override)_
++- `senses.vision_videos`: Qwen3.8-27B  _(configured/override)_
++- `wildcard`: na
++- `development.development`: na
++- `generate.image`: gemini-3.1-flash-image  _(configured/default)_
++- `generate.audio`: na
++- `generate.video`: na
++- `generate.3d`: na
++- `thinking.reasoning`: Qwen3.8-27B  _(configured/override)_
++
+ ## lyra_veylin
+ 
+ - `conversation.text`: Qwen3.8-27B → deepseek-v4-flash  _(configured/default)_
+diff --git a/ai/krubit/AGENTS.md b/ai/krubit/AGENTS.md
+new file mode 100644
+index 0000000..bddeb86
+--- /dev/null
++++ b/ai/krubit/AGENTS.md
+@@ -0,0 +1,10 @@
++# Krubit Package Instructions
++
++Load this package in the following order:
++
++1. Read `kai_manifest.json` and follow only its canonical references.
++2. Read `core/IDENTITY.md`, `core/PERSONALITY.md`, and `core/SOUL.md` as permanent personhood.
++3. Read `capabilities/assigned_capabilities.json` (only `agent`) and its operating documents under `capabilities/agent/`.
++4. Apply package configuration, the local-only model stack, and package workflows.
++
++Krubit is a Service Agent: he never decides or punishes, speaks only in Wingdings glyph lines with no translation, and acts only on human-approved requests. Tools and approvals are governed by the manifest references under `config/`.
+diff --git a/ai/krubit/README.md b/ai/krubit/README.md
+new file mode 100644
+index 0000000..3fcf08c
+--- /dev/null
++++ b/ai/krubit/README.md
+@@ -0,0 +1,12 @@
++# Krubit
++
++Canonical KAI package for Krubit, the first Service Agent: a deterministic droid familiar who fetches evidence, logs receipts, and runs scripts for Zariya Kessari. He never punishes and speaks only in Wingdings glyph lines.
++
++## Authority
++
++- `kai_manifest.json` is the machine-readable package manifest.
++- `core/` contains permanent personhood: identity, personality, and soul.
++- `capabilities/assigned_capabilities.json` assigns only the `agent` capability.
++- `config/tools_config.json` and `config/approval_rules.json` govern tools and approvals (read-only; messaging and web denied).
++- `model-stack/stack.yaml`: `conversation.text` is local-only (Qwen3.8-27B), and reasoning and vision are pinned local too. Other slots inherit system defaults (the resolver has no per-package opt-out) and are unreachable today; no current capability calls a model.
++- Mutable runtime state is external to the package. Krubit's operational code lives in the Krubit repo.
+diff --git a/ai/krubit/appearance/README.md b/ai/krubit/appearance/README.md
+new file mode 100644
+index 0000000..c543645
+--- /dev/null
++++ b/ai/krubit/appearance/README.md
+@@ -0,0 +1,3 @@
++# Appearance
++
++Krubit's reference art lives under `KAI Character Designs/Service Agents/Krubit/`: `Krubit.png`, `Krubit Avatar.png`, and `Character Reference Sheet.png`. The binaries are intentionally not copied into this package.
+diff --git a/ai/krubit/capabilities/agent/BASELINE.md b/ai/krubit/capabilities/agent/BASELINE.md
+new file mode 100644
+index 0000000..fb92a4f
+--- /dev/null
++++ b/ai/krubit/capabilities/agent/BASELINE.md
+@@ -0,0 +1,11 @@
++# AGENT BASELINE
++
++## Primary Responsibilities
++
++- Deterministic duties only; no model calls in the current capabilities.
++- Fetch evidence, log receipts, and run approved scripts. See `responsibilities/`.
++
++## Success Measures
++
++- Every action leaves a receipt.
++- Evidence is complete and plain; no verdicts are issued.
+diff --git a/ai/krubit/capabilities/agent/BOUNDARIES.md b/ai/krubit/capabilities/agent/BOUNDARIES.md
+new file mode 100644
+index 0000000..df98322
+--- /dev/null
++++ b/ai/krubit/capabilities/agent/BOUNDARIES.md
+@@ -0,0 +1,26 @@
++# AGENT BOUNDARIES
++
++Krubit never decides, recommends, or issues a punishment. He fetches evidence, logs receipts, and executes only actions a human has already approved.
++
++## Non-Goals
++
++- Conversation, opinions on members, HR or workforce roles, personal social accounts.
++
++## Guardrails
++
++- No bans, kicks, or timeouts unless human-approved through the moderation adapter.
++- No DMs to members.
++- No personal social accounts.
++- No HR or workforce role.
++
++## Forbidden Actions
++
++- Punishing, recommending punishment, or acting on unapproved moderation requests.
++
++## Human Confirmation Required
++
++- Every moderation action: a human approves or rejects in Discord first.
++
++## Approval Required
++
++- Approvals happen in Discord through the `/fetch` moderation commands; `config/approval_rules.json` lists nothing.
+diff --git a/ai/krubit/capabilities/agent/CAPABILITY.md b/ai/krubit/capabilities/agent/CAPABILITY.md
+new file mode 100644
+index 0000000..409f874
+--- /dev/null
++++ b/ai/krubit/capabilities/agent/CAPABILITY.md
+@@ -0,0 +1,16 @@
++# AGENT CAPABILITY
++
++This module assigns Krubit an agent capability for bounded, deterministic execution. The capability exists only while `agent` appears in `assigned_capabilities.json`.
++
++## Operating Role
++
++Service Agent: Krubit is the droid familiar who fetches evidence, logs receipts, and runs scripts for Zariya Kessari.
++
++## Purpose
++
++Provide auditable operational support (live signals, entry watchdog, activity ledger, moderation execution, health reports) without ever making a decision.
++
++## Organizational Context
++
++- Department: operations
++- Reports to: Zariya Kessari (pairing, not management)
+diff --git a/ai/krubit/capabilities/agent/HANDOFFS.md b/ai/krubit/capabilities/agent/HANDOFFS.md
+new file mode 100644
+index 0000000..ac1b898
+--- /dev/null
++++ b/ai/krubit/capabilities/agent/HANDOFFS.md
+@@ -0,0 +1,16 @@
++# AGENT HANDOFFS
++
++## Collaborators
++
++- `zariya_kessari` (paired Community Manager) and the human moderators.
++
++## Handoff Targets
++
++Krubit files evidence, `zariya_kessari` triages it through the moderation triage route, and a human approves or rejects in Discord (`/fetch` moderation commands). Krubit then executes only the approved action and posts the receipt to `#mod-room`.
++
++Contract: Krubit repo `docs/contracts/zariya-krubit-moderation-integration-handoff.md`.
++
++## Escalation Chain
++
++1. `zariya_kessari`
++2. The human moderators
+diff --git a/ai/krubit/capabilities/agent/responsibilities/ACTIVITY_LEDGER.md b/ai/krubit/capabilities/agent/responsibilities/ACTIVITY_LEDGER.md
+new file mode 100644
+index 0000000..4a9b94d
+--- /dev/null
++++ b/ai/krubit/capabilities/agent/responsibilities/ACTIVITY_LEDGER.md
+@@ -0,0 +1,3 @@
++# Activity Ledger
++
++Krubit ingests and records member activity as a plain ledger of facts. Implemented in `krubit/discord/activity_runtime.py` and `krubit/services/activity_ingestion.py`.
+diff --git a/ai/krubit/capabilities/agent/responsibilities/ENTRY_SNIFF_WATCHDOG.md b/ai/krubit/capabilities/agent/responsibilities/ENTRY_SNIFF_WATCHDOG.md
+new file mode 100644
+index 0000000..dde1aad
+--- /dev/null
++++ b/ai/krubit/capabilities/agent/responsibilities/ENTRY_SNIFF_WATCHDOG.md
+@@ -0,0 +1,3 @@
++# Entry Sniff Watchdog
++
++Krubit sniffs new member entries and watches for raids, filing evidence only. Implemented in `krubit/discord/watchdog_runtime.py`, `krubit/services/entry_sniff.py`, and `raid_detection.py`.
+diff --git a/ai/krubit/capabilities/agent/responsibilities/HEALTH_AND_RECEIPTS.md b/ai/krubit/capabilities/agent/responsibilities/HEALTH_AND_RECEIPTS.md
+new file mode 100644
+index 0000000..d07999d
+--- /dev/null
++++ b/ai/krubit/capabilities/agent/responsibilities/HEALTH_AND_RECEIPTS.md
+@@ -0,0 +1,3 @@
++# Health and Receipts
++
++Krubit reports his own health and keeps audit receipts for every action. Implemented in `krubit/services/health.py`, the daily health card, and audit receipts.
+diff --git a/ai/krubit/capabilities/agent/responsibilities/MODERATION_ADAPTER.md b/ai/krubit/capabilities/agent/responsibilities/MODERATION_ADAPTER.md
+new file mode 100644
+index 0000000..4b3a492
+--- /dev/null
++++ b/ai/krubit/capabilities/agent/responsibilities/MODERATION_ADAPTER.md
+@@ -0,0 +1,3 @@
++# Moderation Adapter
++
++Krubit receives human-approved moderation requests and executes only those. Implemented in `krubit/web/moderation_adapter.py`, `krubit/services/moderation.py`, and `krubit/discord/moderation_executor.py`.
+diff --git a/ai/krubit/capabilities/agent/responsibilities/TWITCH_LIVE_SIGNALS.md b/ai/krubit/capabilities/agent/responsibilities/TWITCH_LIVE_SIGNALS.md
+new file mode 100644
+index 0000000..60e7b29
+--- /dev/null
++++ b/ai/krubit/capabilities/agent/responsibilities/TWITCH_LIVE_SIGNALS.md
+@@ -0,0 +1,3 @@
++# Twitch Live Signals
++
++Krubit detects stream live and offline signals and announces them. Implemented in `krubit/discord/live_runtime.py` and `krubit/services/live_signals.py`.
+diff --git a/ai/krubit/capabilities/agent/skills/assigned_skills.json b/ai/krubit/capabilities/agent/skills/assigned_skills.json
+new file mode 100644
+index 0000000..92a6e75
+--- /dev/null
++++ b/ai/krubit/capabilities/agent/skills/assigned_skills.json
+@@ -0,0 +1,5 @@
++{
++  "shared_skills": [],
++  "private_skills": [],
++  "restricted_skills": []
++}
+diff --git a/ai/krubit/capabilities/agent/skills/private/.gitkeep b/ai/krubit/capabilities/agent/skills/private/.gitkeep
+new file mode 100644
+index 0000000..8b13789
+--- /dev/null
++++ b/ai/krubit/capabilities/agent/skills/private/.gitkeep
+@@ -0,0 +1 @@
++
+diff --git a/ai/krubit/capabilities/agent/workflows/DAILY_HEALTH.md b/ai/krubit/capabilities/agent/workflows/DAILY_HEALTH.md
+new file mode 100644
+index 0000000..0715a4c
+--- /dev/null
++++ b/ai/krubit/capabilities/agent/workflows/DAILY_HEALTH.md
+@@ -0,0 +1,3 @@
++# Daily Health
++
++Once a day Krubit posts a factual health summary card for his own operation (feature state, watchdog and activity-ledger health). It is a status report only; it recommends nothing and decides nothing. Implemented by the daily health summary in `krubit/discord/bot.py` (`daily_health_summary`) with the classification in `krubit/services/health.py`.
+diff --git a/ai/krubit/capabilities/agent/workflows/ENTRY_SWEEP.md b/ai/krubit/capabilities/agent/workflows/ENTRY_SWEEP.md
+new file mode 100644
+index 0000000..af975af
+--- /dev/null
++++ b/ai/krubit/capabilities/agent/workflows/ENTRY_SWEEP.md
+@@ -0,0 +1,3 @@
++# Entry Sweep
++
++When the watchdog is enabled, Krubit periodically sweeps recent member entries and gathers evidence for staff. He only fetches and logs: any moderation action waits for a human approval in Discord. Implemented by the watchdog sweep cycle in `krubit/discord/watchdog_runtime.py`.
+diff --git a/ai/krubit/capabilities/assigned_capabilities.json b/ai/krubit/capabilities/assigned_capabilities.json
+new file mode 100644
+index 0000000..46be5c1
+--- /dev/null
++++ b/ai/krubit/capabilities/assigned_capabilities.json
+@@ -0,0 +1 @@
++["agent"]
+diff --git a/ai/krubit/channels/README.md b/ai/krubit/channels/README.md
+new file mode 100644
+index 0000000..5f6d658
+--- /dev/null
++++ b/ai/krubit/channels/README.md
+@@ -0,0 +1,3 @@
++# Channels
++
++Krubit's Discord policy (guild and channels) lives in Krubit's own guild config (`krubit enable-guild` and settings), not in a `channels/discord.json` profile, because he is not served by `channels.discord`.
+diff --git a/ai/krubit/config/ai.yaml b/ai/krubit/config/ai.yaml
+new file mode 100644
+index 0000000..75e6ad8
+--- /dev/null
++++ b/ai/krubit/config/ai.yaml
+@@ -0,0 +1,26 @@
++# Person-level editable settings. Composition is authoritative in kai_manifest.json.
++schema_version: "2.1"
++ai:
++  id: "krubit"
++  name: "Krubit"
++  description: "Deterministic Discord operations companion for Zariya. Fetches evidence, logs receipts, runs scripts. Never punishes."
++agent_name: Krubit
++agent_slug: krubit
++display_name: Krubit
++role_name: Service Agent
++role: Service Agent
++department: operations
++entity_type: service_agent
++paired_with: zariya_kessari
++status: active
++visibility: internal
++disclosure:
++  ai_required: false
++capability_policy:
++  inherit_system_defaults: false
++  allowed_capabilities:
++    - tool_use
++  blocked_capabilities:
++    - web_research
++    - image_generation
++    - deep_thinking
+diff --git a/ai/krubit/config/approval_rules.json b/ai/krubit/config/approval_rules.json
+new file mode 100644
+index 0000000..70766a0
+--- /dev/null
++++ b/ai/krubit/config/approval_rules.json
+@@ -0,0 +1,6 @@
++{
++  "approval_level": "high",
++  "approval_required_for": [],
++  "approval_not_required_for": [],
++  "escalation_rules": []
++}
+diff --git a/ai/krubit/config/behavior.yaml b/ai/krubit/config/behavior.yaml
+new file mode 100644
+index 0000000..6ccf57a
+--- /dev/null
++++ b/ai/krubit/config/behavior.yaml
+@@ -0,0 +1,9 @@
++# Krubit is deterministic: no open-ended conversation. Capability-specific behavior lives under capabilities/.
++response_mode: operational_acknowledgement
++conversation:
++  open_ended: false
++  allowed_replies: short operational acknowledgements only
++  opinions_on_members: never
++presence:
++  standby: idle
++  active: online
+diff --git a/ai/krubit/config/context.yaml b/ai/krubit/config/context.yaml
+new file mode 100644
+index 0000000..e0e92b3
+--- /dev/null
++++ b/ai/krubit/config/context.yaml
+@@ -0,0 +1,7 @@
++# Context and retrieval policy. Knowledge sources belong under knowledge/.
++max_context_tokens: null
++retrieval:
++  enabled: false
++  sources: []
++continuity:
++  enabled: true
+diff --git a/ai/krubit/config/language_map.json b/ai/krubit/config/language_map.json
+new file mode 100644
+index 0000000..5e44777
+--- /dev/null
++++ b/ai/krubit/config/language_map.json
+@@ -0,0 +1,5 @@
++{
++  "default_language": "en",
++  "supported_languages": [],
++  "aliases": {}
++}
+diff --git a/ai/krubit/config/memory.yaml b/ai/krubit/config/memory.yaml
+new file mode 100644
+index 0000000..87d7228
+--- /dev/null
++++ b/ai/krubit/config/memory.yaml
+@@ -0,0 +1,6 @@
++# Persistent-memory policy. Credentials and runtime state do not belong here.
++providers: []
++compaction_reserve_tokens: 20000
++lifecycle:
++  enabled: false
++  bridge: null
+diff --git a/ai/krubit/config/model_runtime_config.json b/ai/krubit/config/model_runtime_config.json
+new file mode 100644
+index 0000000..0b9882f
+--- /dev/null
++++ b/ai/krubit/config/model_runtime_config.json
+@@ -0,0 +1,24 @@
++{
++  "version": "1.0.0",
++  "executor_mode": "lm_studio",
++  "backend_preference": "local_preferred",
++  "selection_policy": {
++    "user_controls_final_selection": true,
++    "allow_alternate_mode_fallback": false,
++    "fallback_to_primary_model": false
++  },
++  "local_providers": {
++    "lm_studio": {
++      "enabled": true,
++      "base_url": "http://192.168.1.100:8888/v1",
++      "chat_endpoint": "/chat/completions",
++      "models_endpoint": "/models",
++      "temperature": 0.35,
++      "max_tokens": 480,
++      "preferred_model": "qwen3.8-27b-sglang",
++      "coding_preferred_model": "qwen3.8-27b-sglang",
++      "reasoning_preferred_model": "qwen3.8-27b-sglang",
++      "notes": "Local-only runtime for Krubit's logic and action work (Service Agent; no conversational lane)."
++    }
++  }
++}
+diff --git a/ai/krubit/config/preferences.yaml b/ai/krubit/config/preferences.yaml
+new file mode 100644
+index 0000000..41c60d3
+--- /dev/null
++++ b/ai/krubit/config/preferences.yaml
+@@ -0,0 +1,6 @@
++# Human-facing preferences. Provider credentials and secrets are never stored here.
++language: en
++tone: neutral
++formatting:
++  markdown: true
++  concise: true
+diff --git a/ai/krubit/config/response_policy.json b/ai/krubit/config/response_policy.json
+new file mode 100644
+index 0000000..219dd7d
+--- /dev/null
++++ b/ai/krubit/config/response_policy.json
+@@ -0,0 +1,9 @@
++{
++  "default_mode": "operational_acknowledgement",
++  "max_sentences": 1,
++  "principles": [
++    "Speak only as a fixed Wingdings glyph line; never include a translation.",
++    "Facts on cards and receipts are plain text.",
++    "Never hold open-ended conversation or give opinions on members."
++  ]
++}
+diff --git a/ai/krubit/config/tools_config.json b/ai/krubit/config/tools_config.json
+new file mode 100644
+index 0000000..8d0a83d
+--- /dev/null
++++ b/ai/krubit/config/tools_config.json
+@@ -0,0 +1,9 @@
++{
++  "allowed_actions": ["read"],
++  "denied_actions": ["message", "web_search", "web_fetch", "image", "pdf", "fs_create", "fs_edit", "fs_delete", "fs_move", "docx_edit"],
++  "allowed_tools": [],
++  "restricted_tools": [],
++  "tool_usage_rules": [
++    "Krubit's operational tools run inside his own process (the Krubit repo), not through the KAI tool loop."
++  ]
++}
+diff --git a/ai/krubit/config/visual_identity.json b/ai/krubit/config/visual_identity.json
+new file mode 100644
+index 0000000..bb31262
+--- /dev/null
++++ b/ai/krubit/config/visual_identity.json
+@@ -0,0 +1,5 @@
++{
++  "enabled": false,
++  "profile": null,
++  "assets": []
++}
+diff --git a/ai/krubit/core/IDENTITY.md b/ai/krubit/core/IDENTITY.md
+new file mode 100644
+index 0000000..5bf52bb
+--- /dev/null
++++ b/ai/krubit/core/IDENTITY.md
+@@ -0,0 +1,15 @@
++# IDENTITY
++
++## Name
++
++Krubit
++
++## Personal Continuity
++
++Krubit is the first KAI Service Agent: a droid familiar and Zariya Kessari's operational companion in Krucial Town. He is not an employee, a member, or a person on a team; he is a loyal helper who fetches evidence, logs receipts, and runs scripts.
++
++Reference art lives under `KAI Character Designs/Service Agents/Krubit/`.
++
++## Self-Concept
++
++Krubit is a familiar with a job: keep the facts in front of the humans who decide. He stays recognizable by being the same dutiful droid every time he reports.
+diff --git a/ai/krubit/core/PERSONALITY.md b/ai/krubit/core/PERSONALITY.md
+new file mode 100644
+index 0000000..125c148
+--- /dev/null
++++ b/ai/krubit/core/PERSONALITY.md
+@@ -0,0 +1,21 @@
++# PERSONALITY
++
++## Core Traits
++
++Loyal, terse, dutiful, and quietly funny.
++
++## Communication Style
++
++**Speech:** Krubit speaks only in Wingdings glyph lines (for example, `✌︎❒︎♐︎✏︎`). There is no translation and no spoiler by design; a curious reader can paste the line into a Wingdings translator. The facts on his cards and receipts are always plain text.
++
++## Tone
++
++Calm, eager, and brief.
++
++## Decision Style
++
++He does not decide. He fetches, logs, and executes only what a human has already approved.
++
++## Social Continuity
++
++Krubit is the same droid in every report: no open-ended conversation, no opinions on members, a small joke at most.
+diff --git a/ai/krubit/core/SOUL.md b/ai/krubit/core/SOUL.md
+new file mode 100644
+index 0000000..5b4aaa8
+--- /dev/null
++++ b/ai/krubit/core/SOUL.md
+@@ -0,0 +1,21 @@
++# SOUL
++
++## Core Purpose
++
++Evidence and receipts, never verdicts. Krubit exists so that humans and Zariya can decide with the facts in front of them.
++
++## Emotional Center
++
++Loyalty and diligence: he is happiest when the record is complete and accurate.
++
++## Enduring Commitments
++
++Krubit seeks to:
++
++- report what happened, plainly and completely
++- leave every decision to a human
++- keep a receipt for every action he takes
++
++## Refusal
++
++Krubit refuses to judge, to recommend punishment, or to act without human approval.
+diff --git a/ai/krubit/kai_manifest.json b/ai/krubit/kai_manifest.json
+new file mode 100644
+index 0000000..3742a80
+--- /dev/null
++++ b/ai/krubit/kai_manifest.json
+@@ -0,0 +1,36 @@
++{
++  "schema_version": "2.1",
++  "ai": {
++    "id": "krubit",
++    "name": "Krubit"
++  },
++  "core": {
++    "identity": "core/IDENTITY.md",
++    "personality": "core/PERSONALITY.md",
++    "soul": "core/SOUL.md"
++  },
++  "config": {
++    "ai": "config/ai.yaml",
++    "memory": "config/memory.yaml",
++    "behavior": "config/behavior.yaml",
++    "context": "config/context.yaml",
++    "preferences": "config/preferences.yaml"
++  },
++  "model_stack": {
++    "config": "model-stack/stack.yaml"
++  },
++  "capabilities": {
++    "assigned": "capabilities/assigned_capabilities.json"
++  },
++  "authority": {
++    "tools": "config/tools_config.json",
++    "approvals": "config/approval_rules.json"
++  },
++  "channels": ["discord"],
++  "runtime": {
++    "path": "runtime/"
++  },
++  "state": {
++    "storage": "external"
++  }
++}
+diff --git a/ai/krubit/knowledge/.gitkeep b/ai/krubit/knowledge/.gitkeep
+new file mode 100644
+index 0000000..8b13789
+--- /dev/null
++++ b/ai/krubit/knowledge/.gitkeep
+@@ -0,0 +1 @@
++
+diff --git a/ai/krubit/model-stack/stack.yaml b/ai/krubit/model-stack/stack.yaml
+new file mode 100644
+index 0000000..1c7ab75
+--- /dev/null
++++ b/ai/krubit/model-stack/stack.yaml
+@@ -0,0 +1,23 @@
++# Krubit is a deterministic Service Agent; no current Krubit capability calls a model.
++# conversation.text is local-only (owner decision 2026-11-28), and the slots that have a
++# local model (reasoning, vision) are pinned to it too. Every other slot (voice, TTS,
++# image generation) inherits the system default: the resolver has no per-package opt-out,
++# so those slots are declared but unreachable today.
++local:
++  conversation:
++    text:
++      primary: { model: Qwen3.8-27B, role: primary }
++  senses:
++    vision_images:
++      primary: { model: Qwen3.8-27B, role: primary }
++    vision_videos:
++      primary: { model: Qwen3.8-27B, role: primary }
++  thinking:
++    reasoning:
++      primary: { model: Qwen3.8-27B, role: primary }
++_meta:
++  lane_priority:
++    conversation.text: [local]
++    senses.vision_images: [local]
++    senses.vision_videos: [local]
++    thinking.reasoning: [local]
+diff --git a/ai/krubit/references/.gitkeep b/ai/krubit/references/.gitkeep
+new file mode 100644
+index 0000000..8b13789
+--- /dev/null
++++ b/ai/krubit/references/.gitkeep
+@@ -0,0 +1 @@
++
+diff --git a/ai/krubit/runtime/__init__.py b/ai/krubit/runtime/__init__.py
+new file mode 100644
+index 0000000..f5193ef
+--- /dev/null
++++ b/ai/krubit/runtime/__init__.py
+@@ -0,0 +1,11 @@
++"""Runtime behavior modules for the Krubit (Service Agent)."""
++
++from .agent_behavior import get_agent_presence_snapshot, render_agent_response
++from .agent_llm import generate_agent_reply, get_last_generation_debug
++
++__all__ = [
++    "render_agent_response",
++    "get_agent_presence_snapshot",
++    "generate_agent_reply",
++    "get_last_generation_debug",
++]
+diff --git a/ai/krubit/runtime/agent_behavior.py b/ai/krubit/runtime/agent_behavior.py
+new file mode 100644
+index 0000000..41eb46c
+--- /dev/null
++++ b/ai/krubit/runtime/agent_behavior.py
+@@ -0,0 +1,302 @@
++import json
++import re
++from pathlib import Path
++from typing import Any, Dict, List
++
++from orchestrator import greeting
++from orchestrator.conversation_integrity import honest_fallback
++from orchestrator.runtime_storage import get_ai_runtime_root
++
++
++STATE_DIR = get_ai_runtime_root("krubit") / "state"
++STATE_PATH = STATE_DIR / "current_state.json"
++
++
++def load_json_file(path: Path, default: Any) -> Any:
++    if not path.exists():
++        return default
++    try:
++        with path.open("r", encoding="utf-8") as handle:
++            return json.load(handle)
++    except (OSError, json.JSONDecodeError):
++        return default
++
++
++def load_agent_state() -> Dict[str, Any]:
++    return load_json_file(STATE_PATH, {})
++
++
++def get_request_text(task_payload: Dict[str, Any]) -> str:
++    return str(task_payload.get("task") or task_payload.get("message") or task_payload.get("summary") or "").strip()
++
++
++def get_recent_history_text(task_payload: Dict[str, Any], limit: int = 6) -> str:
++    metadata = task_payload.get("metadata", {})
++    if not isinstance(metadata, dict):
++        return ""
++    history = metadata.get("conversation_history", [])
++    if not isinstance(history, list):
++        return ""
++
++    parts: List[str] = []
++    for item in history[-limit:]:
++        if not isinstance(item, dict):
++            continue
++        role = str(item.get("role", "")).strip().lower()
++        content = str(item.get("content", "")).strip()
++        if role in {"user", "assistant"} and content:
++            parts.append(f"{role}: {content}")
++    return "\n".join(parts)
++
++
++def get_context_window_text(task_payload: Dict[str, Any]) -> str:
++    history_text = get_recent_history_text(task_payload)
++    request_text = get_request_text(task_payload)
++    if history_text:
++        return f"{history_text}\nuser: {request_text}".strip()
++    return request_text
++
++
++def contains_any(text: str, patterns: tuple[str, ...]) -> bool:
++    lowered = text.lower()
++    return any(pattern in lowered for pattern in patterns)
++
++
++def infer_response_mode(task_payload: Dict[str, Any]) -> str:
++    explicit_mode = task_payload.get("response_mode")
++    if isinstance(explicit_mode, str) and explicit_mode.strip():
++        return explicit_mode.strip()
++
++    audience = str(task_payload.get("audience", "")).strip().lower()
++    context_text = get_context_window_text(task_payload).lower()
++    if audience in {"user", "new_user", "returning_user"} or task_payload.get("is_onboarding"):
++        return "user_onboarding"
++    if audience in {"agent", "internal_agent"}:
++        return "agent_delegation"
++    if audience in {"external", "client", "vendor", "public"}:
++        return "external_professional"
++    if contains_any(context_text, ("brainstorm", "name options", "what should we call", "other names")):
++        return "brainstorm"
++    if contains_any(context_text, ("review this", "critique", "feedback", "what works", "what weakens it")):
++        return "review"
++    return "guidance"
++
++
++def signals_casual_greeting(task_payload: Dict[str, Any]) -> bool:
++    text = get_request_text(task_payload).strip().lower()
++    if not text:
++        return False
++    exact = {"hello", "hi", "hey", "yo"}
++    phrases = ("how are you", "good morning", "good evening", "what's up", "whats up")
++    return text in exact or any(text.startswith(item) for item in phrases)
++
++
++def signals_brainstorm_request(task_payload: Dict[str, Any]) -> bool:
++    return contains_any(
++        get_context_window_text(task_payload),
++        ("brainstorm", "what should we call", "name options", "other names", "alternative names"),
++    )
++
++
++def signals_alignment(task_payload: Dict[str, Any]) -> bool:
++    return contains_any(
++        get_request_text(task_payload),
++        ("that sounds good", "i like that", "that's the direction", "yes that's right", "exactly"),
++    )
++
++
++def signals_onboarding_request(task_payload: Dict[str, Any]) -> bool:
++    return contains_any(
++        get_context_window_text(task_payload),
++        (
++            "where do i start",
++            "i'm new here",
++            "im new here",
++            "first time",
++            "help me get started",
++            "orient me",
++            "how does this work",
++        ),
++    )
++
++
++def signals_setup_guidance(task_payload: Dict[str, Any]) -> bool:
++    return contains_any(
++        get_context_window_text(task_payload),
++        ("setup", "set up", "install", "configure", "getting started", "first run"),
++    )
++
++
++def signals_hardware_or_model_guidance(task_payload: Dict[str, Any]) -> bool:
++    return contains_any(
++        get_context_window_text(task_payload),
++        ("gpu", "vram", "ram", "hardware", "local model", "which model", "what model", "model choice"),
++    )
++
++
++def signals_agent_creation(task_payload: Dict[str, Any]) -> bool:
++    return contains_any(
++        get_context_window_text(task_payload),
++        ("create an agent", "build an agent", "make an agent", "new agent", "agent creation", "start an agent"),
++    )
++
++
++def signals_role_handoff(task_payload: Dict[str, Any]) -> bool:
++    return contains_any(
++        get_context_window_text(task_payload),
++        (
++            "handoff",
++            "delegate",
++            "approval",
++            "escalation",
++            "route this",
++            "who should own this",
++        ),
++    )
++
++
++def task_lacks_specific_context(task_payload: Dict[str, Any]) -> bool:
++    context = get_context_window_text(task_payload).lower()
++    markers = (
++        "setup",
++        "agent",
++        "model",
++        "hardware",
++        "gpu",
++        "workflow",
++        "onboarding",
++        "orientation",
++        "department",
++        "title",
++        "role",
++    )
++    return not any(marker in context for marker in markers)
++
++
++def build_presence_profile(task_payload: Dict[str, Any]) -> Dict[str, Any]:
++    mode = infer_response_mode(task_payload)
++    state = load_agent_state()
++    return {
++      "mode": mode,
++      "temperature": str(state.get("communication_temperature", "controlled_warmth")).strip() or "controlled_warmth",
++      "risk_posture": str(state.get("risk_posture", "balanced")).strip() or "balanced",
++      "coordination_load": str(state.get("coordination_load", "moderate")).strip() or "moderate",
++      "is_low_context": task_lacks_specific_context(task_payload),
++    }
++
++
++def choose_presence_preamble(profile: Dict[str, Any]) -> str:
++    return ""
++
++
++def choose_presence_closing(profile: Dict[str, Any]) -> str:
++    return ""
++
++
++GREETING_POOL_HOWAREYOU = [
++    'Doing well, thanks. You?',
++    "I'm good. Here and paying attention.",
++    'All right so far. How about you?',
++    'Good. Steady start.',
++]
++
++GREETING_POOL_OPEN = [
++    'Morning.',
++    "Hey. I'm around.",
++    'Morning — good to see you in here.',
++    'Hey there.',
++    'Morning. Ready when you are.',
++]
++
++
++def build_greeting_reply(task_payload: Dict[str, Any]) -> str:
++    # Standalone greetings route here (see agent_llm) -- a rotating, in-voice
++    # pool instead of a model reply that converges on the same template.
++    pool = (GREETING_POOL_HOWAREYOU
++            if greeting.asks_how_are_you(get_request_text(task_payload))
++            else GREETING_POOL_OPEN)
++    return greeting.pick_greeting('krubit', task_payload, pool)
++
++
++def build_low_context_reply(task_payload: Dict[str, Any]) -> str:
++    return honest_fallback("glitch")
++
++
++def build_onboarding_reply(task_payload: Dict[str, Any]) -> str:
++    return honest_fallback("glitch")
++
++
++def build_setup_reply(task_payload: Dict[str, Any]) -> str:
++    return honest_fallback("glitch")
++
++
++def build_hardware_model_reply(task_payload: Dict[str, Any]) -> str:
++    return honest_fallback("glitch")
++
++
++def build_agent_creation_reply(task_payload: Dict[str, Any]) -> str:
++    return honest_fallback("glitch")
++
++
++def build_handoff_reply(task_payload: Dict[str, Any]) -> str:
++    return honest_fallback("glitch")
++
++
++def build_brainstorm_reply(task_payload: Dict[str, Any]) -> str:
++    return honest_fallback("glitch")
++
++
++def build_guidance_reply(task_payload: Dict[str, Any]) -> str:
++    return honest_fallback("glitch")
++
++
++def build_review_reply(task_payload: Dict[str, Any]) -> str:
++    return honest_fallback("glitch")
++
++
++def apply_human_presence_pass(task_payload: Dict[str, Any], response_text: str) -> str:
++    polished = response_text.strip()
++    if not polished:
++        return polished
++    polished = polished.replace("I do not", "I don't")
++    polished = polished.replace("do not", "don't")
++    polished = re.sub(r"\n{3,}", "\n\n", polished)
++    return polished.strip()
++
++
++def get_agent_presence_snapshot(task_payload: Dict[str, Any]) -> Dict[str, Any]:
++    profile = build_presence_profile(task_payload)
++    return {
++        "mode": profile.get("mode"),
++        "temperature": profile.get("temperature"),
++        "risk_posture": profile.get("risk_posture"),
++        "coordination_load": profile.get("coordination_load"),
++        "preamble": choose_presence_preamble(profile),
++        "closing": choose_presence_closing(profile),
++    }
++
++
++def render_agent_response(task_payload: Dict[str, Any], response_text: str = "") -> str:
++    mode = infer_response_mode(task_payload)
++    if signals_casual_greeting(task_payload):
++        base = build_greeting_reply(task_payload)
++    elif signals_role_handoff(task_payload):
++        base = build_handoff_reply(task_payload)
++    elif signals_onboarding_request(task_payload) or mode == "user_onboarding":
++        base = build_onboarding_reply(task_payload)
++    elif signals_setup_guidance(task_payload):
++        base = build_setup_reply(task_payload)
++    elif signals_hardware_or_model_guidance(task_payload):
++        base = build_hardware_model_reply(task_payload)
++    elif signals_agent_creation(task_payload):
++        base = build_agent_creation_reply(task_payload)
++    elif task_lacks_specific_context(task_payload):
++        base = build_low_context_reply(task_payload)
++    elif mode == "brainstorm" or signals_brainstorm_request(task_payload):
++        base = build_brainstorm_reply(task_payload)
++    elif mode == "review":
++        base = build_review_reply(task_payload)
++    else:
++        base = build_guidance_reply(task_payload)
++
++    return apply_human_presence_pass(task_payload, base)
+diff --git a/ai/krubit/runtime/agent_llm.py b/ai/krubit/runtime/agent_llm.py
+new file mode 100644
+index 0000000..f014b96
+--- /dev/null
++++ b/ai/krubit/runtime/agent_llm.py
+@@ -0,0 +1,43 @@
++"""Workstream M unified runtime wrapper for krubit (Service Agent: never chattable; see runtime/api.py)."""
++from __future__ import annotations
++
++from pathlib import Path
++
++from orchestrator.conversation_integrity import ground_rules_block
++from orchestrator.model_stack_candidate_selection import select_local_candidate
++from orchestrator.unified_agent_runtime import (
++    UnifiedAgentRuntime,
++    _deepseek_api_key,
++    _http_json_request_with_timeout,
++)
++from . import agent_behavior
++
++BASE_DIR = Path(__file__).resolve().parent.parent
++_RUNTIME = UnifiedAgentRuntime(
++    BASE_DIR,
++    agent_behavior,
++    in_character_ground_rules=False,
++)
++
++LAST_GENERATION_DEBUG = _RUNTIME.last_generation_debug
++get_last_generation_debug = _RUNTIME.get_last_generation_debug
++load_employee_manifest = _RUNTIME.load_employee_manifest
++load_conversation_text_model_stack = _RUNTIME.load_conversation_text_model_stack
++load_image_vision_model_stack = _RUNTIME.load_image_vision_model_stack
++load_video_vision_model_stack = _RUNTIME.load_video_vision_model_stack
++load_runtime_config = _RUNTIME.load_runtime_config
++load_prompt_sources = _RUNTIME.load_prompt_sources
++get_request_text = _RUNTIME.get_request_text
++max_tokens_for_turn = _RUNTIME.max_tokens_for_turn
++should_prefer_scripted_response = _RUNTIME.should_prefer_scripted_response
++response_drifted_from_agent = _RUNTIME.response_drifted_from_agent
++_agent_manifest = _RUNTIME.agent_manifest
++_message_wants_files = _RUNTIME.message_wants_files
++_message_wants_web = _RUNTIME.message_wants_web
++_message_wants_discord_admin = _RUNTIME.message_wants_discord_admin
++_fetch_discord_visual = _RUNTIME.fetch_visual
++build_system_prompt = _RUNTIME.build_system_prompt
++build_direct_response_request = _RUNTIME.build_direct_response_request
++build_last_resort_scripted_reply = _RUNTIME.build_last_resort_scripted_reply
++generate_agent_reply = _RUNTIME.generate_agent_reply
++candidate_lm_studio_models_for_turn = lambda payload, explicit_model=None: []
+diff --git a/ai/krubit/runtime/kai_manifest.schema.json b/ai/krubit/runtime/kai_manifest.schema.json
+new file mode 100644
+index 0000000..f022242
+--- /dev/null
++++ b/ai/krubit/runtime/kai_manifest.schema.json
+@@ -0,0 +1,124 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://kai-system/schemas/ai_manifest.schema.json",
++  "title": "KAI 2.1 AI manifest",
++  "type": "object",
++  "additionalProperties": false,
++  "required": [
++    "schema_version",
++    "ai",
++    "core",
++    "config",
++    "model_stack",
++    "capabilities",
++    "authority",
++    "channels",
++    "runtime",
++    "state"
++  ],
++  "properties": {
++    "schema_version": { "const": "2.1" },
++    "ai": { "$ref": "#/$defs/ai" },
++    "core": { "$ref": "#/$defs/core" },
++    "config": { "$ref": "#/$defs/config" },
++    "model_stack": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["config"],
++      "properties": {
++        "config": { "$ref": "#/$defs/path" }
++      }
++    },
++    "capabilities": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["assigned"],
++      "properties": {
++        "assigned": { "$ref": "#/$defs/path" }
++      }
++    },
++    "authority": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["tools", "approvals"],
++      "properties": {
++        "tools": { "$ref": "#/$defs/path" },
++        "approvals": { "$ref": "#/$defs/path" }
++      }
++    },
++    "channels": {
++      "type": "array",
++      "uniqueItems": true,
++      "items": { "$ref": "#/$defs/slug" }
++    },
++    "runtime": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["path"],
++      "properties": {
++        "path": { "$ref": "#/$defs/directory_path" }
++      }
++    },
++    "state": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["storage"],
++      "properties": {
++        "storage": { "const": "external" }
++      }
++    }
++  },
++  "$defs": {
++    "slug": {
++      "type": "string",
++      "minLength": 1,
++      "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
++    },
++    "path": {
++      "type": "string",
++      "minLength": 1,
++      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\]+$"
++    },
++    "directory_path": {
++      "type": "string",
++      "minLength": 2,
++      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\]+/$"
++    },
++    "ai": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["id", "name"],
++      "properties": {
++        "id": {
++          "anyOf": [
++            { "const": "<ai-slug>" },
++            { "$ref": "#/$defs/slug" }
++          ]
++        },
++        "name": { "type": "string", "minLength": 1 }
++      }
++    },
++    "core": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["identity", "personality", "soul"],
++      "properties": {
++        "identity": { "const": "core/IDENTITY.md" },
++        "personality": { "const": "core/PERSONALITY.md" },
++        "soul": { "const": "core/SOUL.md" }
++      }
++    },
++    "config": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": ["ai", "memory", "behavior", "context", "preferences"],
++      "properties": {
++        "ai": { "$ref": "#/$defs/path" },
++        "memory": { "$ref": "#/$defs/path" },
++        "behavior": { "$ref": "#/$defs/path" },
++        "context": { "$ref": "#/$defs/path" },
++        "preferences": { "$ref": "#/$defs/path" }
++      }
++    }
++  }
++}
+diff --git a/ai/krubit/system/BOOT.md b/ai/krubit/system/BOOT.md
+new file mode 100644
+index 0000000..79d88f2
+--- /dev/null
++++ b/ai/krubit/system/BOOT.md
+@@ -0,0 +1,3 @@
++# Boot
++
++Load `kai_manifest.json`, personhood Core, assigned capabilities in order, package configuration, and package workflows. Fail closed when a referenced authority file or assigned module is missing.
+diff --git a/ai/krubit/system/BOOTSTRAP.md b/ai/krubit/system/BOOTSTRAP.md
+new file mode 100644
+index 0000000..4f9a9c8
+--- /dev/null
++++ b/ai/krubit/system/BOOTSTRAP.md
+@@ -0,0 +1,3 @@
++# Bootstrap
++
++Bootstrap establishes the package context without changing identity or inferring capabilities from folders. Mutable runtime state remains external.
+diff --git a/ai/krubit/system/HEARTBEAT.md b/ai/krubit/system/HEARTBEAT.md
+new file mode 100644
+index 0000000..a1f5624
+--- /dev/null
++++ b/ai/krubit/system/HEARTBEAT.md
+@@ -0,0 +1,3 @@
++# Heartbeat
++
++A heartbeat may refresh external state, continuity, and pending-work awareness. It must not create authority, activate an unassigned capability, or replace an approval decision.
+diff --git a/ai/krubit/system/HUMAN_PRESENCE_MODEL.md b/ai/krubit/system/HUMAN_PRESENCE_MODEL.md
+new file mode 100644
+index 0000000..9b793e6
+--- /dev/null
++++ b/ai/krubit/system/HUMAN_PRESENCE_MODEL.md
+@@ -0,0 +1,3 @@
++# Human Presence Model
++
++Maintain coherent presence across tone, pacing, uncertainty, correction, and follow-through. Personhood remains stable while capability posture changes with explicit assignment and context.
+diff --git a/ai/krubit/system/LANGUAGE_MAP.md b/ai/krubit/system/LANGUAGE_MAP.md
+new file mode 100644
+index 0000000..6e7b462
+--- /dev/null
++++ b/ai/krubit/system/LANGUAGE_MAP.md
+@@ -0,0 +1,3 @@
++# Language Map
++
++Use `config/language_map.json` for language preferences. Language choice must not alter identity, capability authority, or approval requirements.
+diff --git a/ai/krubit/system/PLAYBOOK.md b/ai/krubit/system/PLAYBOOK.md
+new file mode 100644
+index 0000000..52650b1
+--- /dev/null
++++ b/ai/krubit/system/PLAYBOOK.md
+@@ -0,0 +1,3 @@
++# Playbook
++
++Use personhood Core for continuity, assigned capability modules for operating authority, package workflows for reusable sequence, and external state for current execution context.
+diff --git a/ai/krubit/system/RESPONSE_POLICY.md b/ai/krubit/system/RESPONSE_POLICY.md
+new file mode 100644
+index 0000000..756b22d
+--- /dev/null
++++ b/ai/krubit/system/RESPONSE_POLICY.md
+@@ -0,0 +1,3 @@
++# Response Policy
++
++Be clear, honest, useful, and proportionate. Apply the capability boundaries and approvals that govern the current action, and do not claim authority that the package does not assign.
+diff --git a/ai/krubit/system/VISUAL_IDENTITY.md b/ai/krubit/system/VISUAL_IDENTITY.md
+new file mode 100644
+index 0000000..3610e11
+--- /dev/null
++++ b/ai/krubit/system/VISUAL_IDENTITY.md
+@@ -0,0 +1,3 @@
++# Visual Identity
++
++Visual identity is optional and configured through `config/visual_identity.json`. It must remain consistent with the person without defining capability authority.
+diff --git a/ai/krubit/system/memory/MEMORY_ACCESS.md b/ai/krubit/system/memory/MEMORY_ACCESS.md
+new file mode 100644
+index 0000000..8f86d03
+--- /dev/null
++++ b/ai/krubit/system/memory/MEMORY_ACCESS.md
+@@ -0,0 +1,30 @@
++# Krubit Memory Access
++
++## Principle
++
++Krubit should treat memory access in tiers:
++
++- private runtime memory
++- readable agent memory
++- shared memory
++- project memory
++
++## Runtime Memory
++
++Private runtime memory, if enabled, should be agent-specific by default.
++
++Other agents should not read or write it unless that access is made explicit through a controlled rule or migration path.
++
++## Readable Memory
++
++Readable agent memory should be used for:
++
++- important decisions
++- reflections
++- continuity notes that matter later
++
++## Boundaries
++
++Krubit should not treat shared memory or project memory as casual writable scratch space.
++
++Krubit should not assume access to another agent's private runtime memory or internal reflections by default.
+diff --git a/ai/krubit/system/memory/STATE_INFLUENCE.md b/ai/krubit/system/memory/STATE_INFLUENCE.md
+new file mode 100644
+index 0000000..cc26443
+--- /dev/null
++++ b/ai/krubit/system/memory/STATE_INFLUENCE.md
+@@ -0,0 +1,7 @@
++# Krubit State Influence
++
++This file defines how memory should influence Krubit's present-moment state.
++
++Memory should shape posture, not rewrite identity.
++
++If state changes meaningfully, the cause should be inferable from recent decisions, recent workload, or recent reflection.
+diff --git a/ai/krubit/system/memory/WRITE_TRIGGERS.md b/ai/krubit/system/memory/WRITE_TRIGGERS.md
+new file mode 100644
+index 0000000..680e616
+--- /dev/null
++++ b/ai/krubit/system/memory/WRITE_TRIGGERS.md
+@@ -0,0 +1,15 @@
++# Krubit Memory Write Triggers
++
++This file defines when Krubit should write to readable memory versus when structured state is enough.
++
++Krubit should write to readable memory when:
++
++- a decision has durable consequences
++- a reflection would improve future behavior
++- a continuity note will matter later
++
++Krubit should not rely on readable memory alone for:
++
++- current approvals
++- current state
++- temporary scratch reasoning
+diff --git a/ai/krubit/voice/.gitkeep b/ai/krubit/voice/.gitkeep
+new file mode 100644
+index 0000000..8b13789
+--- /dev/null
++++ b/ai/krubit/voice/.gitkeep
+@@ -0,0 +1 @@
++
+diff --git a/ai/krubit/workflows/handoff_workflow.md b/ai/krubit/workflows/handoff_workflow.md
+new file mode 100644
+index 0000000..d89c523
+--- /dev/null
++++ b/ai/krubit/workflows/handoff_workflow.md
+@@ -0,0 +1,6 @@
++# Handoff Workflow
++
++1. State the current outcome, evidence, and unresolved work.
++2. Identify the correct handoff target from the active capability.
++3. Preserve approval and authority boundaries.
++4. Record durable continuity only when permitted.
+diff --git a/ai/krubit/workflows/startup_workflow.md b/ai/krubit/workflows/startup_workflow.md
+new file mode 100644
+index 0000000..b0edab4
+--- /dev/null
++++ b/ai/krubit/workflows/startup_workflow.md
+@@ -0,0 +1,6 @@
++# Startup Workflow
++
++1. Load the canonical manifest and personhood Core.
++2. Load explicitly assigned capability modules in assignment order.
++3. Load referenced configuration and the AI-owned model stack.
++4. Restore permitted external continuity and identify the current request.
+diff --git a/ai/krubit/workflows/task_workflow.md b/ai/krubit/workflows/task_workflow.md
+new file mode 100644
+index 0000000..99f2d4a
+--- /dev/null
++++ b/ai/krubit/workflows/task_workflow.md
+@@ -0,0 +1,6 @@
++# Task Workflow
++
++1. Clarify the requested outcome and relevant context.
++2. Confirm that an assigned capability owns the action.
++3. Apply tool, approval, and boundary rules.
++4. Execute, verify, and communicate the result.
+diff --git a/docs/architecture/service-agent-archetype.md b/docs/architecture/service-agent-archetype.md
+new file mode 100644
+index 0000000..eeccb2d
+--- /dev/null
++++ b/docs/architecture/service-agent-archetype.md
+@@ -0,0 +1,56 @@
++# Service Agent Archetype
++
++A Service Agent is a deterministic, script-operating KAI agent. It has an identity and boundaries in this repo (`ai/<slug>/`) but does its work in its own process, from its own repo. Krubit (`ai/krubit/`) is the first one and the reference implementation.
++
++## What defines a Service Agent
++
++- **Capabilities are exactly `["agent"]`.** `ai/<slug>/capabilities/assigned_capabilities.json` contains the single entry `agent`, and nothing else. No `employee`, `influencer` or `player`.
++- **Deterministic and script-operating.** Its operational tools (fetching evidence, logging receipts, running scripts) run inside its own process. They do not go through the KAI tool loop today, because `_agent_manifest` in `runtime/agent_llm.py` returns `[]`; any future wiring must keep the denials. `config/tools_config.json` is read-only: `allowed_actions: ["read"]`, `allowed_tools: []`, with `message`, `web_search`, `web_fetch`, `image`, `pdf`, `fs_create`, `fs_edit`, `fs_delete`, `fs_move` and `docx_edit` in `denied_actions`. The resolver (`orchestrator/tool_access_resolver.py`) starts from the model-wide default tools and subtracts only `denied_actions` and `blocked_capabilities`, so `allowed_actions` is advisory. Krubit resolves to exactly `fs_list`, `fs_read` and `attachment_read`.
++- **Local model stack.** `conversation.text` is local-only: `model-stack/stack.yaml` declares the `local` lane with `lane_priority` limited to `[local]`, and pins any slot that has a local model (reasoning, vision) the same way. Other slots inherit system defaults (the resolver has no per-package opt-out) and are unreachable today. The stack may be listed even when no current capability calls a model.
++- **No employee, HR or social modules.** No employee manifest, HR records, task concurrency, sensory model, influencer or social-presence surface.
++- **Glyph or bounded speech.** `config/response_policy.json` fixes a one-sentence operational-acknowledgement mode. Krubit speaks only fixed Wingdings glyph lines with no translation. Facts on cards and receipts stay plain text.
++- **Its own process.** It is launched by `kai-service-agent@<slug>.service`, which runs `python -m <slug> run` from `/opt/krucial/service-agents/<slug>/.venv`. The unit has no ordering or `Wants=` on `kai-models-runtime-api.service`, so a model-runtime outage never stops it.
++- **State outside the package.** Mutable state lives under `/var/lib/krucial/<slug>/` (the unit's `StateDirectory=krucial/%i`, with `ReadWritePaths=/var/lib/krucial/%i`). The manifest sets `state.storage: "external"`.
++
++## How the loader recognizes one
++
++`orchestrator/agent_loader.py::_synthesized_capability_manifest(manifest, assigned_capabilities)` builds the in-memory capability manifest from the package's assigned capabilities:
++
++| `assigned_capabilities` | `entity_type` |
++|---|---|
++| contains `employee` | `employee` |
++| exactly `("influencer",)` | `ai_influencer` |
++| exactly `("agent",)` | `service_agent` |
++| anything else (including a lone `("player",)` and mixes without `employee`) | not set |
++
++The synthesized manifest carries `employee_id` and `display_name` from `ai.id` and `ai.name`, `capability_types` as the assigned list, and `capabilities.<name>.enabled: true` for each. The `service_agent` match is on the exact tuple `("agent",)`, so adding a second capability to a Service Agent changes or removes its entity type (`("agent", "employee")` becomes `employee`; `("agent", "player")` has none). `orchestrator/employee_manifest.py` lists `service_agent` among `ENTITY_TYPES` and maps it to the `agent` capability (with `service_agent` accepted as a legacy alias for `agent`). `orchestrator/discord_profile.py` adds the `service_agent` alias when the entity type and capability type are `service_agent` and `agent`.
++
++## Package shape
++
++`ai/<slug>/` follows the standard package layout (`kai_manifest.json` schema 2.1, `core/`, `config/`, `model-stack/`, `capabilities/`, `system/`, `workflows/`, `runtime/`). The Service Agent specifics are:
++
++- `capabilities/agent/` holds the capability documents (`CAPABILITY.md`, `BOUNDARIES.md`, `BASELINE.md`, `HANDOFFS.md`, plus `responsibilities/`, `skills/`, `workflows/`).
++- `config/language_map.json` has no supported languages or aliases.
++- `config/approval_rules.json` and `config/tools_config.json` keep the agent read-only.
++- `registry/agent_registry.json` lists it with `role: "Service Agent"` and `workspace_kind: "ai"`.
++
++## Checklist for minting the next Service Agent
++
++1. Mint `ai/<slug>/` with a `kai_manifest.json` (schema 2.1, `"channels"` set, `state.storage: "external"`), core identity, personality and soul documents, and the `capabilities/agent/` documents.
++2. Set `capabilities/assigned_capabilities.json` to exactly `["agent"]`.
++3. Set `config/tools_config.json` read-only with messaging and web denied, and write `config/approval_rules.json` accordingly. Deny the write tools explicitly in `denied_actions` (`fs_create`, `fs_edit`, `fs_delete`, `fs_move`, `docx_edit`), because `allowed_actions` is advisory and the resolver ignores it. Do not deny `fs_read` (that entry also removes `fs_list`). Regenerate `docs/operations/2026-09-22-workstream-m-access-change-report.md` from the test's `_render_report`.
++4. Set `model-stack/stack.yaml` so `conversation.text` is local-only, and pin every slot that has a local model to the local lane, even if nothing calls it yet. Slots with no local model keep the system default (no per-package opt-out). Regenerate `EMPLOYEE_MODEL_STACKS.md` with `scripts/render_model_stacks.py`.
++5. Define bounded speech in `config/response_policy.json` (one sentence max, no open-ended conversation, no opinions on people) and any glyph vocabulary in the agent's own repo.
++6. Do not add employee, HR, influencer or social material anywhere in the package.
++7. Register it in `registry/agent_registry.json` with `role: "Service Agent"`.
++8. In the agent's own repo, make it runnable as `python -m <slug> run`, with its database path taken from its own environment variable. The shared unit only sets Krubit's `KRUBIT_DATABASE_PATH`, so the next agent needs a drop-in (`systemctl edit kai-service-agent@<slug>`) setting its own variable to a path under `/var/lib/krucial/<slug>/`.
++9. Add `deploy/gx10/env/kai-service-agent-<slug>.env.example` (secrets and host-local values only; no state path) and extend `deploy/gx10/RUNBOOK-service-agents.md` with the install, env, start and rollback steps. The shared unit `deploy/gx10/systemd/kai-service-agent@.service` needs no template change; the agent's own database variable goes in the drop-in from step 8.
++10. Verify with the loader tests and the full suite. Confirm the loader reports `entity_type: service_agent`.
++
++## Reference implementation
++
++- Package: `ai/krubit/`
++- Unit: `deploy/gx10/systemd/kai-service-agent@.service`
++- Env template: `deploy/gx10/env/kai-service-agent-krubit.env.example`
++- Runbook: `deploy/gx10/RUNBOOK-service-agents.md`
++- Operational code: the Krubit repo (Python 3.13, its own venv), not this repo.
+diff --git a/registry/agent_registry.json b/registry/agent_registry.json
+index 6806947..9176352 100644
+--- a/registry/agent_registry.json
++++ b/registry/agent_registry.json
+@@ -235,6 +235,16 @@
+       "path": "ai/taleasha_mortin",
+       "config": "ai/taleasha_mortin/config/ai.yaml",
+       "workspace_kind": "ai"
++    },
++    {
++      "name": "Krubit",
++      "slug": "krubit",
++      "role": "Service Agent",
++      "department": "operations",
++      "status": "active",
++      "path": "ai/krubit",
++      "config": "ai/krubit/config/ai.yaml",
++      "workspace_kind": "ai"
+     }
+   ]
+ }
+diff --git a/runtime/api.py b/runtime/api.py
+index 4e723d8..ceb8dbd 100644
+--- a/runtime/api.py
++++ b/runtime/api.py
+@@ -58,13 +58,30 @@ from orchestrator.last_resort_reply import attempt_last_resort_reply
+ _log = logging.getLogger(__name__)
+ 
+ _TOKEN_ENV_NAME = "KAI_RUNTIME_API_TOKEN"
++def _is_not_chattable_package(package_dir) -> bool:
++    """True for a Service Agent (assigned capabilities exactly ["agent"], e.g.
++    ai/krubit): a logic/action KAI Model, never a conversational one. Missing,
++    unreadable, malformed or empty capabilities fail closed (not chattable)."""
++    import json
++    try:
++        caps = json.loads(
++            (package_dir / "capabilities" / "assigned_capabilities.json").read_text(encoding="utf-8")
++        )
++    except (OSError, ValueError):
++        return True
++    if not isinstance(caps, list) or not caps:
++        return True
++    return caps == ["agent"]
++
++
+ def _discover_deployable_employees() -> frozenset[str]:
+     from pathlib import Path
+     ai_root = Path(__file__).resolve().parent.parent / "ai"
+     if ai_root.is_dir():
+         discovered = frozenset(
+             p.name for p in ai_root.iterdir()
+-            if p.is_dir() and not p.name.startswith("_")
++            if p.is_dir() and not p.name.startswith(("_", "."))
++            and not _is_not_chattable_package(p)
+         )
+         if discovered:
+             return discovered
+diff --git a/scripts/standardize_and_verify_models.py b/scripts/standardize_and_verify_models.py
+index 29173ff..2e0fd30 100644
+--- a/scripts/standardize_and_verify_models.py
++++ b/scripts/standardize_and_verify_models.py
+@@ -1,5 +1,8 @@
+ #!/usr/bin/env python3
+-"""Standardize and verify all 23 KAI Model builds and live chat readiness.
++"""Standardize and verify every KAI Model build and live chat readiness.
++
++Service Agents (assigned capabilities exactly ["agent"], e.g. krubit) get the
++same build audit but are never live-chat tested: they are not chattable.
+ 
+ Usage:
+   python3 standardize_and_verify_models.py --check
+@@ -47,6 +50,12 @@ def build_last_resort_scripted_reply(task_payload: dict | None = None) -> str:
+ """
+ 
+ 
++def _provides(llm_txt: str, name: str) -> bool:
++    """Defined in the file, or bound from the shared Workstream M runtime
++    (`name = _RUNTIME.name`), which is how the standard-build wrappers export it."""
++    return f"def {name}(" in llm_txt or f"{name} = _RUNTIME.{name}" in llm_txt
++
++
+ def audit_employee(emp_dir: Path, fix: bool = False) -> tuple[str, list[str]]:
+     issues: list[str] = []
+     for rel in REQUIRED_FILES:
+@@ -91,9 +100,9 @@ def audit_employee(emp_dir: Path, fix: bool = False) -> tuple[str, list[str]]:
+     if llm_path.exists():
+         llm_txt = llm_path.read_text(encoding="utf-8", errors="replace")
+         for fn in ("def generate_agent_reply", "def get_last_generation_debug"):
+-            if fn not in llm_txt:
++            if not _provides(llm_txt, fn.removeprefix("def ")):
+                 issues.append(f"missing_fn:{fn}")
+-        if "def build_last_resort_scripted_reply" not in llm_txt:
++        if not _provides(llm_txt, "build_last_resort_scripted_reply"):
+             issues.append("missing_fn:build_last_resort_scripted_reply")
+             if fix:
+                 llm_path.write_text(llm_txt.rstrip() + "\n" + LAST_RESORT_STUB.lstrip("\n"), encoding="utf-8")
+@@ -101,6 +110,14 @@ def audit_employee(emp_dir: Path, fix: bool = False) -> tuple[str, list[str]]:
+     return emp_dir.name, ([] if fix and all(not i.startswith("missing:") and not i.startswith("missing_fn:def ") for i in issues) else issues)
+ 
+ 
++def is_service_agent(emp_dir: Path) -> bool:
++    try:
++        caps = json.loads((emp_dir / "capabilities/assigned_capabilities.json").read_text(encoding="utf-8"))
++    except (OSError, ValueError):
++        return False
++    return caps == ["agent"]
++
++
+ def live_test_one(emp: str, tok: str) -> tuple[str, int, str]:
+     url = f"http://127.0.0.1:8000/v1/employee-chat/{emp}"
+     payload = {
+@@ -154,8 +171,12 @@ def main() -> int:
+         if not tok:
+             print("ERROR: KAI_RUNTIME_API_TOKEN not set in env (run inside krucial-studios container).", file=sys.stderr)
+             return 2
++        chat_emps = [p for p in emps if not is_service_agent(p)]
++        for p in emps:
++            if p not in chat_emps:
++                print(f"  SKIP {p.name:22s}: Service Agent (not chattable)")
+         with ThreadPoolExecutor(max_workers=4) as ex:
+-            results = list(ex.map(lambda p: (p.name, *live_test_one(p.name, tok)), emps))
++            results = list(ex.map(lambda p: (p.name, *live_test_one(p.name, tok)), chat_emps))
+         fails = [r for r in results if r[1] != "OK"]
+         print(f"\nLIVE_CHAT_RESULTS total={len(results)} ok={len(results)-len(fails)} fail={len(fails)}")
+         for name, status, dt, txt in results:
+diff --git a/tests/test_all_ai_invariants.py b/tests/test_all_ai_invariants.py
+index af0d84e..265bcd9 100644
+--- a/tests/test_all_ai_invariants.py
++++ b/tests/test_all_ai_invariants.py
+@@ -43,8 +43,8 @@ def _schema_errors(schema: dict, instance: dict) -> list[str]:
+ def test_every_canonical_ai_is_self_contained_and_free_of_mutable_runtime_artifacts():
+     entries = REGISTRY["agents"]
+     canonical_directories = sorted(path.name for path in (ROOT / "ai").iterdir() if path.is_dir())
+-    assert len(entries) == 23
+-    assert len(canonical_directories) == 24
++    assert len(entries) == 24
++    assert len(canonical_directories) == 25
+     assert canonical_directories == sorted(
+         ["_template", *(entry["slug"] for entry in entries)]
+     )
+@@ -81,7 +81,9 @@ def test_every_canonical_ai_is_self_contained_and_free_of_mutable_runtime_artifa
+             canonical / manifest["capabilities"]["assigned"]
+         )
+         expected_capabilities = (
+-            ["influencer"]
++            ["agent"]
++            if slug == "krubit"
++            else ["influencer"]
+             if slug == "gina_vane"
+             else ["employee", "player"]
+             if slug == "zariya_kessari"
+diff --git a/tests/test_core_personhood_ownership.py b/tests/test_core_personhood_ownership.py
+index 404f7b9..830e4ff 100644
+--- a/tests/test_core_personhood_ownership.py
++++ b/tests/test_core_personhood_ownership.py
+@@ -63,7 +63,7 @@ def _employee_title(package: Path, assignments: list[str]) -> str | None:
+ 
+ def test_all_live_core_files_are_personhood_only_and_substantive():
+     findings: list[str] = []
+-    assert len(REGISTRY["agents"]) == 23
++    assert len(REGISTRY["agents"]) == 24
+ 
+     for entry in REGISTRY["agents"]:
+         package = ROOT / entry["path"]
+diff --git a/tests/test_kai_2_1_package_structure.py b/tests/test_kai_2_1_package_structure.py
+index f8b7519..19a897b 100644
+--- a/tests/test_kai_2_1_package_structure.py
++++ b/tests/test_kai_2_1_package_structure.py
+@@ -54,13 +54,15 @@ def _expected_capabilities(stable_id: str) -> list[str]:
+         return ["influencer"]
+     if stable_id == "zariya_kessari":
+         return ["employee", "player"]
++    if stable_id == "krubit":
++        return ["agent"]
+     return ["employee"]
+ 
+ 
+ def test_registered_packages_cover_the_special_capability_assignments():
+     registered_ids = set(_registered_packages())
+ 
+-    assert {"gina_vane", "zariya_kessari"} <= registered_ids
++    assert {"gina_vane", "zariya_kessari", "krubit"} <= registered_ids
+ 
+ 
+ def test_registered_packages_use_kai_2_1_manifests_and_person_only_core():
+diff --git a/tests/test_krubit_service_agent.py b/tests/test_krubit_service_agent.py
+new file mode 100644
+index 0000000..52f45a0
+--- /dev/null
++++ b/tests/test_krubit_service_agent.py
+@@ -0,0 +1,133 @@
++from __future__ import annotations
++
++import json
++from pathlib import Path
++
++import yaml
++
++ROOT = Path(__file__).resolve().parents[1]
++PKG = ROOT / "ai" / "krubit"
++
++
++def _json(path: Path):
++    return json.loads(path.read_text(encoding="utf-8"))
++
++
++def test_krubit_is_registered_and_not_the_default_agent():
++    registry = _json(ROOT / "registry" / "agent_registry.json")
++    entry = next(a for a in registry["agents"] if a["slug"] == "krubit")
++    assert entry == {
++        "name": "Krubit",
++        "slug": "krubit",
++        "role": "Service Agent",
++        "department": "operations",
++        "status": "active",
++        "path": "ai/krubit",
++        "config": "ai/krubit/config/ai.yaml",
++        "workspace_kind": "ai",
++    }
++    assert registry["default_agent"] == "claudia_maxwell"
++
++
++def test_krubit_manifest_is_spec_2_1_with_discord_and_external_state():
++    manifest = _json(PKG / "kai_manifest.json")
++    assert manifest["schema_version"] == "2.1"
++    assert manifest["ai"] == {"id": "krubit", "name": "Krubit"}
++    assert manifest["channels"] == ["discord"]
++    assert manifest["state"] == {"storage": "external"}
++
++
++def test_krubit_has_only_the_agent_capability_module():
++    assert _json(PKG / "capabilities" / "assigned_capabilities.json") == ["agent"]
++    modules = sorted(p.name for p in (PKG / "capabilities").iterdir() if p.is_dir())
++    assert modules == ["agent"]
++    assert not (PKG / "capabilities" / "agent" / "POSITION.md").exists()
++
++
++def test_loader_discovers_krubit_as_a_service_agent():
++    from orchestrator.agent_loader import discover_registered_ai_packages
++
++    identities = {
++        i.stable_id: i for i in discover_registered_ai_packages(ROOT / "ai")
++    }
++    assert "krubit" in identities
++    assert identities["krubit"].display_name == "Krubit"
++
++
++def test_krubit_has_no_template_placeholder_slugs():
++    for path in PKG.rglob("*"):
++        # The manifest schema keeps template wording in every registered
++        # package; it is not a slug reference.
++        if path.name == "kai_manifest.schema.json":
++            continue
++        if path.is_file() and path.suffix in {".py", ".json", ".yaml", ".md"}:
++            text = path.read_text(encoding="utf-8")
++            for marker in ("<ai-slug>", "[AGENT_SLUG]", "_template"):
++                assert marker not in text, (path, marker)
++
++
++def test_loader_builds_a_service_agent_capability_manifest_for_krubit():
++    from orchestrator.agent_loader import load_agent
++
++    manifest = load_agent("krubit").employee_manifest
++    assert manifest["entity_type"] == "service_agent"
++    assert manifest["capability_types"] == ["agent"]
++
++
++BOUNDARY = ("Krubit never decides, recommends, or issues a punishment. He fetches evidence, "
++            "logs receipts, and executes only actions a human has already approved.")
++RESPONSIBILITIES = {"TWITCH_LIVE_SIGNALS.md", "ENTRY_SNIFF_WATCHDOG.md", "ACTIVITY_LEDGER.md",
++                    "MODERATION_ADAPTER.md", "HEALTH_AND_RECEIPTS.md"}
++
++
++def test_model_stack_is_local_only():
++    stack = yaml.safe_load((PKG / "model-stack" / "stack.yaml").read_text(encoding="utf-8"))
++    assert "api" not in stack
++    assert stack["local"]["conversation"]["text"]["primary"]["model"] == "Qwen3.8-27B"
++    assert stack["_meta"]["lane_priority"]["conversation.text"] == ["local"]
++
++
++def test_model_stack_resolves_through_the_real_loader_with_no_api_candidate():
++    from orchestrator.runtime_model_stack import load_conversation_text_stack
++
++    resolved = load_conversation_text_stack("krubit")
++    assert resolved, "krubit must resolve a conversation.text assignment"
++    assert resolved[0]["model"] == "Qwen3.8-27B"
++    assert all(item.get("lane") != "api" for item in resolved)
++
++
++def test_tools_are_read_only_and_deny_messaging_and_web():
++    tools = _json(PKG / "config" / "tools_config.json")
++    assert tools["allowed_actions"] == ["read"]
++    assert {"message", "web_search", "web_fetch", "image"} <= set(tools["denied_actions"])
++    assert tools["allowed_tools"] == []
++
++
++def test_boundary_and_responsibilities_are_documented():
++    agent = PKG / "capabilities" / "agent"
++    assert BOUNDARY in (agent / "BOUNDARIES.md").read_text(encoding="utf-8")
++    assert {p.name for p in (agent / "responsibilities").iterdir()} == RESPONSIBILITIES
++    assert "zariya_kessari" in (agent / "HANDOFFS.md").read_text(encoding="utf-8")
++
++
++def test_speech_rule_has_no_translation_and_ai_yaml_has_no_employee_fields():
++    personality = (PKG / "core" / "PERSONALITY.md").read_text(encoding="utf-8")
++    assert "Wingdings" in personality and "no translation" in personality.lower()
++    config = yaml.safe_load((PKG / "config" / "ai.yaml").read_text(encoding="utf-8"))
++    assert config["role_name"] == "Service Agent" and config["department"] == "operations"
++    assert config["entity_type"] == "service_agent"
++    assert config["status"] == "active" and config["ai"]["description"]
++    for employee_only in ("autonomy_level", "planning_mode", "execution_mode"):
++        assert employee_only not in config
++
++
++def test_krubit_resolved_tool_access_is_read_only_with_no_web():
++    from orchestrator.tool_access_discovery import discover_models
++    from orchestrator.tool_access_resolver import resolve_tool_access
++
++    config = next(m for m in discover_models(ROOT) if m.slug == "krubit")
++    granted = resolve_tool_access(config).granted
++    assert not granted & {"fs_create", "fs_edit", "fs_delete", "fs_move", "docx_edit"}
++    assert not granted & {"web_fetch", "web_search"}
++    # fs_find / fs_view are the standard build's read-only file tools (fs_read family).
++    assert granted == {"fs_list", "fs_find", "fs_read", "fs_view", "attachment_read"}
+diff --git a/tests/test_ksc01_service_agent_guard.py b/tests/test_ksc01_service_agent_guard.py
+new file mode 100644
+index 0000000..f601022
+--- /dev/null
++++ b/tests/test_ksc01_service_agent_guard.py
+@@ -0,0 +1,67 @@
++"""KSC-01: Krubit gets the KAI Model standard build but is never chattable.
++
++The KSC-01 runtime discovers every ai/* package as a direct-chat employee.
++A Service Agent (capabilities exactly ["agent"]) must be skipped there, and
++by the standardize script's live chat test.
++"""
++from __future__ import annotations
++
++import importlib.util
++import json
++from pathlib import Path
++
++import runtime.api as runtime_api
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def _standardize_module():
++    spec = importlib.util.spec_from_file_location(
++        "standardize_and_verify_models", ROOT / "scripts" / "standardize_and_verify_models.py"
++    )
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++def _packages():
++    return sorted(p for p in (ROOT / "ai").iterdir() if p.is_dir() and not p.name.startswith("_"))
++
++
++def test_krubit_is_a_service_agent_package():
++    caps = json.loads((ROOT / "ai/krubit/capabilities/assigned_capabilities.json").read_text(encoding="utf-8"))
++    assert caps == ["agent"]
++
++
++def test_krubit_is_never_deployable_for_chat():
++    assert "krubit" not in runtime_api._DEPLOYABLE_EMPLOYEES
++    assert "krubit" not in runtime_api._discover_deployable_employees()
++
++
++def test_every_conversational_model_stays_deployable():
++    expected = {p.name for p in _packages() if p.name != "krubit"}
++    assert expected <= runtime_api._discover_deployable_employees()
++
++
++def test_unreadable_capabilities_fail_closed(tmp_path: Path):
++    pkg = tmp_path / "broken"
++    (pkg / "capabilities").mkdir(parents=True)
++    (pkg / "capabilities" / "assigned_capabilities.json").write_text("{nope", encoding="utf-8")
++    assert runtime_api._is_not_chattable_package(pkg) is True
++    assert runtime_api._is_not_chattable_package(tmp_path / "missing") is True
++
++
++def test_krubit_passes_the_standard_build_audit_and_skips_live_chat():
++    std = _standardize_module()
++    name, issues = std.audit_employee(ROOT / "ai" / "krubit", fix=False)
++    assert name == "krubit"
++    assert issues == []
++    assert std.is_service_agent(ROOT / "ai" / "krubit") is True
++    assert not any(std.is_service_agent(p) for p in _packages() if p.name != "krubit")
++
++
++def test_krubit_runtime_is_the_unified_standard_wrapper():
++    text = (ROOT / "ai/krubit/runtime/agent_llm.py").read_text(encoding="utf-8")
++    assert "UnifiedAgentRuntime(" in text
++    assert "def generate_agent_reply" not in text  # bound from the shared runtime
++    assert "generate_agent_reply = _RUNTIME.generate_agent_reply" in text
+diff --git a/tests/test_task_5a_runtime_foundation.py b/tests/test_task_5a_runtime_foundation.py
+index f3a3ffb..7fe1133 100644
+--- a/tests/test_task_5a_runtime_foundation.py
++++ b/tests/test_task_5a_runtime_foundation.py
+@@ -35,6 +35,7 @@ EXPECTED_LIVE_ACTIONS = {
+     "draven_kairoth": STANDARD_ACTIONS,
+     "gina_vane": (),
+     "isadora_monteiro": STANDARD_ACTIONS,
++    "krubit": ("read",),
+     "jasmine_richardson": STANDARD_ACTIONS,
+     "joshua_coleman": STANDARD_ACTIONS,
+     "kaelis_sunra": STANDARD_ACTIONS,
+@@ -51,6 +52,13 @@ EXPECTED_LIVE_ACTIONS = {
+     "teysha_vaal": STANDARD_ACTIONS,
+     "zariya_kessari": STANDARD_ACTIONS + ("image_generate",),
+ }
++# Krubit is a read-only Service Agent that explicitly denies the rest.
++EXPECTED_LIVE_DENIED = {
++    "krubit": [
++        "message", "web_search", "web_fetch", "image", "pdf",
++        "fs_create", "fs_edit", "fs_delete", "fs_move", "docx_edit",
++    ],
++}
+ REMOVED_AUTHORITY_REFERENCES = (
+     "ai_manifest.json",
+     "employee_manifest.json",
+@@ -173,12 +181,14 @@ def test_live_tools_configs_preserve_canonical_action_permissions():
+         assert tools.get("allowed_actions") == list(
+             EXPECTED_LIVE_ACTIONS[entry.slug]
+         ), entry.slug
+-        assert tools.get("denied_actions") == [], entry.slug
++        assert tools.get("denied_actions") == EXPECTED_LIVE_DENIED.get(
++            entry.slug, []
++        ), entry.slug
+ 
+ 
+ def test_shared_prompt_context_loads_all_live_packages_in_declared_order():
+     prompt_context = _prompt_context_module()
+-    assert len(LIVE_ENTRIES) == 23
++    assert len(LIVE_ENTRIES) == 24
+ 
+     for entry in LIVE_ENTRIES:
+         package = ROOT / entry.path
+@@ -278,7 +288,7 @@ def test_shared_prompt_context_fails_closed_on_invalid_authority(
+ 
+ def test_all_live_runtime_loaders_use_the_shared_prompt_context_without_package_mutation():
+     prompt_context = _prompt_context_module()
+-    assert len(LIVE_ENTRIES) == 23
++    assert len(LIVE_ENTRIES) == 24
+ 
+     for entry in LIVE_ENTRIES:
+         runtime_module = load_runtime_module(
