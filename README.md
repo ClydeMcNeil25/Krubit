@@ -213,6 +213,16 @@ pure calculation function's caller-contract windowing requirement) are documente
 in the [Phase 4 operations guide](docs/operations/phase-4-activity-ledger.md),
 which every operator should read before enabling this phase.
 
+## Voice
+
+Krubit speaks one fixed Wingdings glyph line per post: in the embed author line, or
+as the first line of a #welcome / #staff-notes membership post. For example,
+`✌︎❒︎♐︎✏︎` is "Arf!". There is no translation and no spoiler, by design; paste the
+line into any Wingdings translator to read it. All facts (IDs, mentions, timestamps,
+evidence, buttons) stay plain text, and the live-ping content keeps its existing
+creature-language line. HTTP/JSON contracts (the moderation adapter, the signal
+contract) are never encoded. The code lives in `src/krubit/voice/`.
+
 ## Development
 
 ```powershell
