@@ -49,7 +49,7 @@ git apply --check /path/to/krubit-standard-build.patch   # must print nothing
 git apply /path/to/krubit-standard-build.patch
 ```
 
-`git apply` works here even though the folder is not a git checkout. If `--check` fails, someone changed one of these files on KSC-01 after the snapshot. Don't force the patch: re-diff against the live file, or ask for a fresh patch.
+`git apply` works here even though the folder is not a git checkout. Four `new blank line at EOF` whitespace warnings are expected and harmless. If `--check` fails, someone changed one of these files on KSC-01 after the snapshot. Don't force the patch: re-diff against the live file, or ask for a fresh patch.
 
 Then restart the KAI runtime API inside the `krucial-studios` container. The deployable roster is computed once, at import time.
 
